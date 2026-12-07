@@ -30,10 +30,10 @@
 
           <div class="field">
             <label for="category">Жанр</label>
-            <select id="category" name="category" required>
+            <select id="category" name="category" data-genre-field required>
               <option value="" disabled selected>Выберите жанр</option>
             </select>
-            <button id="add-genre" class="button-secondary" type="button" aria-haspopup="dialog">Добавить жанр</button>
+            <button id="add-genre" class="button-secondary" type="button" data-genre-target="category" aria-haspopup="dialog">Добавить жанр</button>
           </div>
 
           <fieldset class="rating-field">
@@ -60,6 +60,24 @@
     </div>
 
     <div id="watchlist-view" hidden>
+      <section class="panel" aria-labelledby="add-watchlist-heading">
+        <h2 id="add-watchlist-heading">Добавить фильм</h2>
+        <form id="watchlist-form">
+          <div class="field">
+            <label for="watchlist-title">Название</label>
+            <input id="watchlist-title" name="title" type="text" required>
+          </div>
+          <div class="field">
+            <label for="watchlist-genre">Жанр</label>
+            <select id="watchlist-genre" name="genre" data-genre-field required>
+              <option value="" disabled selected>Выберите жанр</option>
+            </select>
+            <button class="button-secondary" type="button" data-genre-target="watchlist-genre" aria-haspopup="dialog">Добавить жанр</button>
+          </div>
+          <button type="submit">Добавить</button>
+          <p id="watchlist-error" class="form-error" role="alert"></p>
+        </form>
+      </section>
       <p id="empty-watchlist" class="empty-list" hidden>В списке пока нет фильмов.</p>
       <ol id="watchlist" class="film-list" role="list"></ol>
     </div>
