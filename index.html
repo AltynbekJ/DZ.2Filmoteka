@@ -118,7 +118,7 @@
       </form>
     </dialog>
 
-    <dialog id="watch-dialog" class="panel modal" aria-labelledby="watch-film-title">
+    <dialog id="watch-dialog" class="panel modal rating-modal" aria-labelledby="watch-film-title">
       <h2 id="watch-film-title" tabindex="-1" autofocus></h2>
       <form id="watch-form">
         <fieldset class="rating-field">
@@ -135,6 +135,22 @@
           <button id="cancel-watch" class="button-secondary" type="button">Отмена</button>
         </div>
         <p id="watch-error" class="form-error" role="alert"></p>
+      </form>
+    </dialog>
+
+    <dialog id="rating-dialog" class="panel modal rating-modal" aria-labelledby="rating-film-title">
+      <h2 id="rating-film-title" tabindex="-1" autofocus></h2>
+      <form id="rating-form">
+        <fieldset class="rating-field">
+          <legend>Оценка</legend>
+          <div class="rating-stars"></div>
+          <button class="button-secondary clear-rating" type="button">Сбросить оценку</button>
+        </fieldset>
+        <div class="film-actions">
+          <button type="submit">Сохранить</button>
+          <button id="cancel-rating" class="button-secondary" type="button">Отмена</button>
+        </div>
+        <p id="rating-error" class="form-error" role="alert"></p>
       </form>
     </dialog>
 
@@ -157,6 +173,7 @@
         <p class="film-details"><span class="film-category"></span><time class="film-date"></time></p>
         <p class="film-comment"></p>
         <div class="film-actions">
+          <button class="edit-rating button-secondary" type="button" aria-haspopup="dialog">Изменить оценку</button>
           <button class="edit-comment button-secondary" type="button">Изменить комментарий</button>
           <button class="delete-film button-secondary" type="button">Удалить</button>
         </div>

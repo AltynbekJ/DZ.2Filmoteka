@@ -15,6 +15,10 @@ const watchDialog = document.querySelector("#watch-dialog");
 const watchForm = document.querySelector("#watch-form");
 const watchFilmTitle = document.querySelector("#watch-film-title");
 const watchError = document.querySelector("#watch-error");
+const ratingDialog = document.querySelector("#rating-dialog");
+const ratingForm = document.querySelector("#rating-form");
+const ratingFilmTitle = document.querySelector("#rating-film-title");
+const ratingError = document.querySelector("#rating-error");
 const form = document.querySelector("#film-form");
 const titleInput = document.querySelector("#title");
 const genreSelects = document.querySelectorAll("[data-genre-field]");
@@ -50,6 +54,7 @@ const builtInGenreEmojis = new Map([
 let genreEmojis = builtInGenreEmojis;
 let activeGenreSelect;
 let watchSelection;
+let ratingSelection;
 
 function genreKey(name) {
   return name.trim().toLocaleLowerCase("ru");
@@ -150,10 +155,18 @@ function setupRating(ratingForm) {
     if (selected) selected.checked = false;
     showRating();
   });
+
+  return (score) => {
+    for (const input of ratingForm.elements.rating) {
+      input.checked = Number(input.value) === score;
+    }
+    showRating();
+  };
 }
 
 setupRating(form);
 setupRating(watchForm);
+const setEditedRating = setupRating(ratingForm);
 
 function readLibrary() {
   const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
@@ -169,7 +182,7 @@ function saveLibrary(library) {
   localStorage.setItem(storageKey, JSON.stringify(library));
 }
 
-function changeFilm(id, comment, error) {
+function changeFilm(id, changes, error) {
   error.textContent = "";
   try {
     const library = readLibrary();
@@ -180,10 +193,10 @@ function changeFilm(id, comment, error) {
       return false;
     }
 
-    if (comment === null) {
+    if (changes === null) {
       films.splice(index, 1);
     } else {
-      films[index].comment = comment;
+      Object.assign(films[index], changes);
     }
     saveLibrary(library);
     return true;
@@ -193,18 +206,28 @@ function changeFilm(id, comment, error) {
   }
 }
 
+function showFilmRating(element, score) {
+  if (score === null) {
+    element.textContent = "Не оценено";
+    element.removeAttribute("role");
+    element.removeAttribute("aria-label");
+  } else {
+    element.textContent = "★".repeat(score) + "☆".repeat(maxRating - score);
+    const value = document.createElement("span");
+    value.className = "film-rating-value";
+    value.textContent = score;
+    element.append(value);
+    element.setAttribute("role", "img");
+    element.setAttribute("aria-label", `Оценка ${score} из ${maxRating}`);
+  }
+}
+
 function createFilmEntry(film) {
   const entry = filmTemplate.content.firstElementChild.cloneNode(true);
   entry.querySelector(".film-title").textContent = film.title;
   entry.querySelector(".film-category").textContent = genreLabel(film.category);
-  const rating = entry.querySelector(".film-rating");
-  if (film.rating === null) {
-    rating.textContent = "Не оценено";
-  } else {
-    rating.textContent = "★".repeat(film.rating) + "☆".repeat(maxRating - film.rating);
-    rating.setAttribute("role", "img");
-    rating.setAttribute("aria-label", `Оценка ${film.rating} из ${maxRating}`);
-  }
+  const ratingElement = entry.querySelector(".film-rating");
+  showFilmRating(ratingElement, film.rating);
 
   const date = entry.querySelector(".film-date");
   date.dateTime = film.dateAdded;
@@ -215,11 +238,21 @@ function createFilmEntry(film) {
   comment.textContent = film.comment;
   comment.hidden = !film.comment;
 
+  const editRatingButton = entry.querySelector(".edit-rating");
   const editButton = entry.querySelector(".edit-comment");
   const deleteButton = entry.querySelector(".delete-film");
   const editor = entry.querySelector(".comment-editor");
   const commentInput = editor.elements.comment;
   const error = entry.querySelector(".film-error");
+
+  editRatingButton.addEventListener("click", () => {
+    ratingSelection = { film, ratingElement };
+    ratingFilmTitle.textContent = film.title;
+    ratingError.textContent = "";
+    setEditedRating(film.rating);
+    editRatingButton.focus();
+    ratingDialog.showModal();
+  });
 
   function closeEditor() {
     editor.hidden = true;
@@ -240,7 +273,7 @@ function createFilmEntry(film) {
   editor.addEventListener("submit", (event) => {
     event.preventDefault();
     const newComment = commentInput.value.trim();
-    if (changeFilm(film.id, newComment, error)) {
+    if (changeFilm(film.id, { comment: newComment }, error)) {
       comment.textContent = newComment;
       comment.hidden = !newComment;
       closeEditor();
@@ -366,6 +399,21 @@ watchlistForm.addEventListener("submit", (event) => {
 });
 
 document.querySelector("#cancel-watch").addEventListener("click", () => watchDialog.close());
+document.querySelector("#cancel-rating").addEventListener("click", () => ratingDialog.close());
+
+ratingForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!ratingDialog.open) return;
+
+  const { film, ratingElement } = ratingSelection;
+  const selected = ratingForm.elements.rating.value;
+  const rating = selected ? Number(selected) : null;
+  if (changeFilm(film.id, { rating }, ratingError)) {
+    film.rating = rating;
+    showFilmRating(ratingElement, rating);
+    ratingDialog.close();
+  }
+});
 
 watchForm.addEventListener("submit", (event) => {
   event.preventDefault();
