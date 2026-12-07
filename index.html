@@ -10,50 +10,61 @@
 <body>
   <main>
     <header class="page-header">
-      <h1>Фильмотека</h1>
+      <p class="site-name">Фильмотека</p>
+      <button id="view-switch" class="button-secondary" type="button" aria-controls="watched-view watchlist-view">
+        Хочу посмотреть
+      </button>
     </header>
 
-    <section class="panel" aria-labelledby="add-heading">
-      <h2 id="add-heading">Добавить фильм</h2>
-      <form id="film-form">
-        <div class="field">
-          <label for="title">Название</label>
-          <input id="title" name="title" type="text" required>
-        </div>
+    <h1 id="view-heading" class="view-heading" aria-live="polite">Просмотренные</h1>
 
-        <div class="field">
-          <label for="category">Категория</label>
-          <select id="category" name="category" required>
-            <option value="" disabled selected>Выберите категорию</option>
-            <option>Комедия</option>
-            <option>Драма</option>
-            <option>Боевик</option>
-            <option>Триллер</option>
-            <option>Ужасы</option>
-          </select>
-        </div>
+    <div id="watched-view">
+      <section class="panel" aria-labelledby="add-heading">
+        <h2 id="add-heading">Добавить фильм</h2>
+        <form id="film-form">
+          <div class="field">
+            <label for="title">Название</label>
+            <input id="title" name="title" type="text" required>
+          </div>
 
-        <fieldset class="rating-field">
-          <legend>Оценка</legend>
-          <div id="rating-stars" class="rating-stars"></div>
-          <button id="clear-rating" class="button-secondary" type="button">Сбросить оценку</button>
-        </fieldset>
+          <div class="field">
+            <label for="category">Категория</label>
+            <select id="category" name="category" required>
+              <option value="" disabled selected>Выберите категорию</option>
+              <option>Комедия</option>
+              <option>Драма</option>
+              <option>Боевик</option>
+              <option>Триллер</option>
+              <option>Ужасы</option>
+            </select>
+          </div>
 
-        <div class="field">
-          <label for="comment">Комментарий</label>
-          <textarea id="comment" name="comment" rows="3"></textarea>
-        </div>
+          <fieldset class="rating-field">
+            <legend>Оценка</legend>
+            <div id="rating-stars" class="rating-stars"></div>
+            <button id="clear-rating" class="button-secondary" type="button">Сбросить оценку</button>
+          </fieldset>
 
-        <button type="submit">Добавить</button>
-        <p id="form-error" class="form-error" role="alert"></p>
-      </form>
-    </section>
+          <div class="field">
+            <label for="comment">Комментарий</label>
+            <textarea id="comment" name="comment" rows="3"></textarea>
+          </div>
 
-    <section class="collection" aria-labelledby="list-heading">
-      <h2 id="list-heading">Мои фильмы</h2>
-      <p id="empty-list" class="empty-list">Фильмов пока нет.</p>
-      <ol id="film-list" class="film-list" role="list"></ol>
-    </section>
+          <button type="submit">Добавить</button>
+          <p id="form-error" class="form-error" role="alert"></p>
+        </form>
+      </section>
+
+      <section class="collection" aria-labelledby="list-heading">
+        <h2 id="list-heading">Мои фильмы</h2>
+        <p id="empty-list" class="empty-list">Фильмов пока нет.</p>
+        <ol id="film-list" class="film-list" role="list"></ol>
+      </section>
+    </div>
+
+    <div id="watchlist-view" hidden>
+      <p class="empty-list">В списке пока нет фильмов.</p>
+    </div>
 
     <template id="film-template">
       <li class="film">

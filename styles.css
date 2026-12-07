@@ -21,6 +21,19 @@ main {
 }
 
 .page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.site-name {
+  color: #193c2c;
+  font-weight: 700;
+}
+
+.view-heading {
   margin-bottom: 1.5rem;
 }
 

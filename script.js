@@ -1,6 +1,10 @@
 "use strict";
 
 const storageKey = "filmoteka.films";
+const viewSwitch = document.querySelector("#view-switch");
+const viewHeading = document.querySelector("#view-heading");
+const watchedView = document.querySelector("#watched-view");
+const watchlistView = document.querySelector("#watchlist-view");
 const form = document.querySelector("#film-form");
 const titleInput = document.querySelector("#title");
 const formError = document.querySelector("#form-error");
@@ -11,6 +15,14 @@ const ratingStars = document.querySelector("#rating-stars");
 const starTemplate = document.querySelector("#star-template");
 const clearRating = document.querySelector("#clear-rating");
 const maxRating = 10;
+
+viewSwitch.addEventListener("click", () => {
+  const showWatchlist = watchlistView.hidden;
+  watchedView.hidden = showWatchlist;
+  watchlistView.hidden = !showWatchlist;
+  viewHeading.textContent = showWatchlist ? "Хочу посмотреть" : "Просмотренные";
+  viewSwitch.textContent = showWatchlist ? "Просмотренные" : "Хочу посмотреть";
+});
 
 for (let score = 1; score <= maxRating; score++) {
   const star = starTemplate.content.firstElementChild.cloneNode(true);
