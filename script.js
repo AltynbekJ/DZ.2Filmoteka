@@ -15,13 +15,17 @@ const watchError = document.querySelector("#watch-error");
 const form = document.querySelector("#film-form");
 const titleInput = document.querySelector("#title");
 const genreSelect = document.querySelector("#category");
+const genreDialog = document.querySelector("#genre-dialog");
+const genreForm = document.querySelector("#genre-form");
+const genreNameInput = document.querySelector("#genre-name");
+const genreError = document.querySelector("#genre-error");
 const formError = document.querySelector("#form-error");
 const filmList = document.querySelector("#film-list");
 const emptyList = document.querySelector("#empty-list");
 const filmTemplate = document.querySelector("#film-template");
 const starTemplate = document.querySelector("#star-template");
 const maxRating = 10;
-const genreEmojis = new Map([
+const builtInGenreEmojis = new Map([
   ["аниме", "🌸"],
   ["биография", "👤"],
   ["боевик", "💥"],
@@ -40,18 +44,32 @@ const genreEmojis = new Map([
   ["фантастика", "🚀"],
   ["фэнтези", "🪄"],
 ]);
+let genreEmojis = builtInGenreEmojis;
 let watchSelection;
 
-function genreLabel(genre) {
-  const emoji = genreEmojis.get(genre.toLocaleLowerCase("ru")) ?? "🎬";
-  const name = genre.charAt(0).toLocaleUpperCase("ru") + genre.slice(1);
-  return `${emoji} ${name}`;
+function genreKey(name) {
+  return name.trim().toLocaleLowerCase("ru");
 }
 
-genreSelect.append(...Array.from(genreEmojis.keys(), (genre) => {
-  const value = genre.charAt(0).toLocaleUpperCase("ru") + genre.slice(1);
-  return new Option(genreLabel(genre), value);
-}));
+function capitalizeGenre(name) {
+  return name.charAt(0).toLocaleUpperCase("ru") + name.slice(1);
+}
+
+function genreLabel(genre) {
+  const emoji = genreEmojis.get(genreKey(genre)) ?? "🎬";
+  return `${emoji} ${capitalizeGenre(genre)}`;
+}
+
+function showGenreOptions(customGenres) {
+  genreEmojis = new Map(builtInGenreEmojis);
+  const names = Array.from(builtInGenreEmojis.keys(), capitalizeGenre);
+  for (const { name, emoji } of customGenres) {
+    genreEmojis.set(genreKey(name), emoji);
+    names.push(name);
+  }
+  const options = names.map((name) => new Option(genreLabel(name), name));
+  genreSelect.replaceChildren(genreSelect.options[0], ...options);
+}
 
 viewSwitch.addEventListener("click", () => {
   const showWatchlist = watchlistView.hidden;
@@ -125,6 +143,7 @@ setupRating(watchForm);
 function readLibrary() {
   const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
   const library = Array.isArray(saved) ? { films: saved, watchedCatalogIds: [] } : saved;
+  library.customGenres ??= [];
   // Records from the first version had no IDs. The next save persists these IDs.
   library.films = library.films.map((film, index) => ({ ...film, id: film.id ?? `legacy-${index}` }));
   return library;
@@ -243,6 +262,52 @@ function localDate() {
 
 titleInput.addEventListener("input", () => titleInput.setCustomValidity(""));
 
+document.querySelector("#add-genre").addEventListener("click", () => {
+  genreForm.reset();
+  genreNameInput.setCustomValidity("");
+  genreError.textContent = "";
+  genreDialog.showModal();
+});
+
+document.querySelector("#cancel-genre").addEventListener("click", () => genreDialog.close());
+genreNameInput.addEventListener("input", () => genreNameInput.setCustomValidity(""));
+
+genreForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  genreError.textContent = "";
+  const name = capitalizeGenre(genreNameInput.value.trim());
+  const key = genreKey(name);
+  if (!name) {
+    genreNameInput.setCustomValidity("Введите название жанра.");
+    genreNameInput.reportValidity();
+    return;
+  }
+
+  let library;
+  try {
+    library = readLibrary();
+    const duplicate = builtInGenreEmojis.has(key) ||
+      library.customGenres.some((genre) => genreKey(genre.name) === key);
+    if (duplicate) {
+      genreNameInput.setCustomValidity("Такой жанр уже есть.");
+      genreNameInput.reportValidity();
+      return;
+    }
+
+    const emoji = genreForm.elements.emoji.value;
+    library.customGenres.push({ name, emoji });
+    saveLibrary(library);
+  } catch {
+    genreError.textContent = "Не удалось сохранить жанр в браузере.";
+    return;
+  }
+
+  showGenreOptions(library.customGenres);
+  genreSelect.value = name;
+  genreDialog.close();
+  genreSelect.focus();
+});
+
 document.querySelector("#cancel-watch").addEventListener("click", () => watchDialog.close());
 
 watchForm.addEventListener("submit", (event) => {
@@ -326,9 +391,11 @@ form.addEventListener("submit", (event) => {
 
 try {
   const library = readLibrary();
+  showGenreOptions(library.customGenres);
   showFilms(library.films);
   showWatchlist(library.watchedCatalogIds);
 } catch {
+  showGenreOptions([]);
   emptyList.hidden = true;
   formError.textContent = "Не удалось загрузить список фильмов.";
   showWatchlist([]);

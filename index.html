@@ -33,6 +33,7 @@
             <select id="category" name="category" required>
               <option value="" disabled selected>Выберите жанр</option>
             </select>
+            <button id="add-genre" class="button-secondary" type="button" aria-haspopup="dialog">Добавить жанр</button>
           </div>
 
           <fieldset class="rating-field">
@@ -63,7 +64,43 @@
       <ol id="watchlist" class="film-list" role="list"></ol>
     </div>
 
-    <dialog id="watch-dialog" class="panel" aria-labelledby="watch-film-title">
+    <dialog id="genre-dialog" class="panel modal" aria-labelledby="genre-dialog-heading">
+      <h2 id="genre-dialog-heading">Добавить жанр</h2>
+      <form id="genre-form">
+        <div class="genre-fields">
+          <div class="field">
+            <label for="genre-name">Название жанра</label>
+            <input id="genre-name" name="genreName" type="text" required autofocus>
+          </div>
+          <div class="field">
+            <label for="genre-emoji">Смайлик</label>
+            <select id="genre-emoji" name="emoji" required>
+              <option value="" disabled selected>Выберите</option>
+              <option value="🎥">🎥 Камера</option>
+              <option value="🎭">🎭 Маски</option>
+              <option value="😄">😄 Улыбка</option>
+              <option value="👻">👻 Призрак</option>
+              <option value="💞">💞 Сердца</option>
+              <option value="🚀">🚀 Ракета</option>
+              <option value="🪄">🪄 Магия</option>
+              <option value="🎵">🎵 Нота</option>
+              <option value="⚽">⚽ Мяч</option>
+              <option value="🔎">🔎 Лупа</option>
+              <option value="🌿">🌿 Листья</option>
+              <option value="🌍">🌍 Земля</option>
+              <option value="⭐">⭐ Звезда</option>
+            </select>
+          </div>
+        </div>
+        <div class="film-actions">
+          <button type="submit">Сохранить</button>
+          <button id="cancel-genre" class="button-secondary" type="button">Отмена</button>
+        </div>
+        <p id="genre-error" class="form-error" role="alert"></p>
+      </form>
+    </dialog>
+
+    <dialog id="watch-dialog" class="panel modal" aria-labelledby="watch-film-title">
       <h2 id="watch-film-title" tabindex="-1" autofocus></h2>
       <form id="watch-form">
         <fieldset class="rating-field">
