@@ -1,0 +1,188 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #26332c;
+  background: #f3f5ef;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  color: #193c2c;
+  font-size: clamp(2.15rem, 7vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+h2 {
+  font-size: 1.3rem;
+}
+
+.panel,
+.film {
+  background: #fff;
+  border: 1px solid #d6ded6;
+  border-radius: 1rem;
+}
+
+.panel {
+  padding: clamp(1rem, 4vw, 1.75rem);
+}
+
+form,
+.field,
+.field-row,
+.film-list {
+  display: grid;
+}
+
+form {
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.field {
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.field-row {
+  gap: 1rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+select,
+textarea,
+button {
+  min-height: 44px;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #849489;
+  color: inherit;
+  background: #fff;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  justify-self: start;
+  padding: 0.55rem 1.25rem;
+  border: 1px solid transparent;
+  background: #24583f;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #193e2c;
+}
+
+:focus-visible {
+  outline: 3px solid #377c57;
+  outline-offset: 2px;
+}
+
+.form-error {
+  color: #9b281d;
+}
+
+.form-error:empty {
+  display: none;
+}
+
+.collection {
+  margin-top: 1.75rem;
+}
+
+.empty-list {
+  margin-top: 0.65rem;
+  color: #4d5e54;
+}
+
+.film-list {
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.film {
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.film-heading,
+.film-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.film-heading {
+  justify-content: space-between;
+}
+
+.film-title {
+  font-size: 1.15rem;
+}
+
+.film-rating {
+  color: #24583f;
+  font-weight: 650;
+}
+
+.film-details {
+  margin-top: 0.25rem;
+  color: #4d5e54;
+  font-size: 0.9rem;
+}
+
+.film-comment {
+  margin-top: 0.65rem;
+  white-space: pre-wrap;
+}
+
+@media (min-width: 32rem) {
+  .field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

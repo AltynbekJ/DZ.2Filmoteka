@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фильмотека</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <h1>Фильмотека</h1>
+    </header>
+
+    <section class="panel" aria-labelledby="add-heading">
+      <h2 id="add-heading">Добавить фильм</h2>
+      <form id="film-form">
+        <div class="field">
+          <label for="title">Название</label>
+          <input id="title" name="title" type="text" required>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="category">Категория</label>
+            <select id="category" name="category" required>
+              <option value="" disabled selected>Выберите категорию</option>
+              <option>Комедия</option>
+              <option>Драма</option>
+              <option>Боевик</option>
+              <option>Триллер</option>
+              <option>Ужасы</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="rating">Оценка</label>
+            <select id="rating" name="rating">
+              <option value="">Не оценено</option>
+              <option value="1">1 ★</option>
+              <option value="2">2 ★</option>
+              <option value="3">3 ★</option>
+              <option value="4">4 ★</option>
+              <option value="5">5 ★</option>
+              <option value="6">6 ★</option>
+              <option value="7">7 ★</option>
+              <option value="8">8 ★</option>
+              <option value="9">9 ★</option>
+              <option value="10">10 ★</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="comment">Комментарий</label>
+          <textarea id="comment" name="comment" rows="3"></textarea>
+        </div>
+
+        <button type="submit">Добавить</button>
+        <p id="form-error" class="form-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="collection" aria-labelledby="list-heading">
+      <h2 id="list-heading">Мои фильмы</h2>
+      <p id="empty-list" class="empty-list">Фильмов пока нет.</p>
+      <ol id="film-list" class="film-list" role="list"></ol>
+    </section>
+
+    <template id="film-template">
+      <li class="film">
+        <div class="film-heading">
+          <h3 class="film-title"></h3>
+          <span class="film-rating"></span>
+        </div>
+        <p class="film-details"><span class="film-category"></span><time class="film-date"></time></p>
+        <p class="film-comment"></p>
+      </li>
+    </template>
+  </main>
+</body>
+</html>
