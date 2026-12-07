@@ -54,6 +54,18 @@
 
       <section class="collection" aria-labelledby="list-heading">
         <h2 id="list-heading">Мои фильмы</h2>
+        <div class="field sort-field">
+          <label for="watched-sort">Сортировка</label>
+          <select id="watched-sort" aria-controls="film-list">
+            <option value="default">По умолчанию</option>
+            <option value="title">По названию А–Я</option>
+            <option value="genre">По жанру А–Я</option>
+            <option value="rating-asc">Сначала низкая оценка</option>
+            <option value="rating-desc">Сначала высокая оценка</option>
+            <option value="date-desc">Сначала новые по дате</option>
+            <option value="date-asc">Сначала старые по дате</option>
+          </select>
+        </div>
         <p id="empty-list" class="empty-list">Фильмов пока нет.</p>
         <ol id="film-list" class="film-list" role="list"></ol>
       </section>
@@ -78,8 +90,20 @@
           <p id="watchlist-error" class="form-error" role="alert"></p>
         </form>
       </section>
-      <p id="empty-watchlist" class="empty-list" hidden>В списке пока нет фильмов.</p>
-      <ol id="watchlist" class="film-list" role="list"></ol>
+      <div class="collection">
+        <div class="field sort-field">
+          <label for="watchlist-sort">Сортировка</label>
+          <select id="watchlist-sort" aria-controls="watchlist">
+            <option value="default">По умолчанию</option>
+            <option value="title">По названию А–Я</option>
+            <option value="genre">По жанру А–Я</option>
+            <option value="rating-asc">Сначала низкая оценка</option>
+            <option value="rating-desc">Сначала высокая оценка</option>
+          </select>
+        </div>
+        <p id="empty-watchlist" class="empty-list" hidden>В списке пока нет фильмов.</p>
+        <ol id="watchlist" class="film-list" role="list"></ol>
+      </div>
     </div>
 
     <dialog id="genre-dialog" class="panel modal" aria-labelledby="genre-dialog-heading">

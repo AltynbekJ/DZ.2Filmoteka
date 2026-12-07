@@ -246,6 +246,11 @@ button:hover {
   margin-top: 1.75rem;
 }
 
+.sort-field {
+  max-width: 18rem;
+  margin-top: 0.75rem;
+}
+
 .empty-list {
   margin-top: 0.65rem;
   color: #4d5e54;

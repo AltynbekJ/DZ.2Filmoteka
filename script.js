@@ -6,6 +6,7 @@ const viewHeading = document.querySelector("#view-heading");
 const watchedView = document.querySelector("#watched-view");
 const watchlistView = document.querySelector("#watchlist-view");
 const watchlist = document.querySelector("#watchlist");
+const watchlistSort = document.querySelector("#watchlist-sort");
 const watchlistForm = document.querySelector("#watchlist-form");
 const watchlistTitleInput = document.querySelector("#watchlist-title");
 const watchlistError = document.querySelector("#watchlist-error");
@@ -28,10 +29,21 @@ const genreNameInput = document.querySelector("#genre-name");
 const genreError = document.querySelector("#genre-error");
 const formError = document.querySelector("#form-error");
 const filmList = document.querySelector("#film-list");
+const watchedSort = document.querySelector("#watched-sort");
 const emptyList = document.querySelector("#empty-list");
 const filmTemplate = document.querySelector("#film-template");
 const starTemplate = document.querySelector("#star-template");
 const maxRating = 10;
+const filmEntries = new WeakMap();
+const alphabet = new Intl.Collator("ru", { sensitivity: "base", numeric: true });
+const filmComparators = {
+  title: (first, second) => alphabet.compare(first.title, second.title),
+  genre: (first, second) => alphabet.compare(first.genre ?? first.category, second.genre ?? second.category),
+  "rating-asc": (first, second) => compareRatings(first, second, 1),
+  "rating-desc": (first, second) => compareRatings(first, second, -1),
+  "date-asc": (first, second) => first.dateAdded.localeCompare(second.dateAdded),
+  "date-desc": (first, second) => second.dateAdded.localeCompare(first.dateAdded),
+};
 const builtInGenreEmojis = new Map([
   ["аниме", "🌸"],
   ["биография", "👤"],
@@ -55,6 +67,35 @@ let genreEmojis = builtInGenreEmojis;
 let activeGenreSelect;
 let watchSelection;
 let ratingSelection;
+let newestOrder = 0;
+
+function compareRatings(first, second, direction) {
+  const a = first.rating ?? null;
+  const b = second.rating ?? null;
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return direction * (a - b);
+}
+
+function sortFilmList(list, mode) {
+  const compare = filmComparators[mode];
+  const sorted = Array.from(list.children).sort((first, second) => {
+    const a = filmEntries.get(first);
+    const b = filmEntries.get(second);
+    const difference = compare ? compare(a.film, b.film) : 0;
+    return difference || a.order - b.order;
+  });
+  const focused = list.contains(document.activeElement) ? document.activeElement : null;
+  sorted.forEach((entry, index) => {
+    const current = list.children[index];
+    if (entry !== current) list.insertBefore(entry, current);
+  });
+  if (focused && focused !== document.activeElement) focused.focus();
+}
+
+watchlistSort.addEventListener("change", () => sortFilmList(watchlist, watchlistSort.value));
+watchedSort.addEventListener("change", () => sortFilmList(filmList, watchedSort.value));
 
 function genreKey(name) {
   return name.trim().toLocaleLowerCase("ru");
@@ -92,8 +133,9 @@ viewSwitch.addEventListener("click", () => {
   viewSwitch.textContent = showWatchlist ? "Просмотренные" : "Хочу посмотреть";
 });
 
-function createWatchlistEntry(film, fromCatalog = false) {
+function createWatchlistEntry(film, order, fromCatalog = false) {
   const entry = watchlistFilmTemplate.content.firstElementChild.cloneNode(true);
+  filmEntries.set(entry, { film, order });
   entry.querySelector(".film-title").textContent = film.title;
   entry.querySelector(".film-category").textContent = genreLabel(film.genre);
   const rating = entry.querySelector(".film-rating");
@@ -119,9 +161,10 @@ function createWatchlistEntry(film, fromCatalog = false) {
 function showWatchlist(watchlistFilms, watchedCatalogIds) {
   const catalogEntries = kinopoiskTop100
     .filter((film) => !watchedCatalogIds.includes(film.id))
-    .map((film) => createWatchlistEntry(film, true));
-  const personalEntries = watchlistFilms.map((film) => createWatchlistEntry(film));
+    .map((film, index) => createWatchlistEntry(film, watchlistFilms.length + index, true));
+  const personalEntries = watchlistFilms.map((film, index) => createWatchlistEntry(film, index));
   watchlist.replaceChildren(...personalEntries, ...catalogEntries);
+  sortFilmList(watchlist, watchlistSort.value);
   emptyWatchlist.hidden = watchlist.children.length > 0;
 }
 
@@ -222,8 +265,9 @@ function showFilmRating(element, score) {
   }
 }
 
-function createFilmEntry(film) {
+function createFilmEntry(film, order) {
   const entry = filmTemplate.content.firstElementChild.cloneNode(true);
+  filmEntries.set(entry, { film, order });
   entry.querySelector(".film-title").textContent = film.title;
   entry.querySelector(".film-category").textContent = genreLabel(film.category);
   const ratingElement = entry.querySelector(".film-rating");
@@ -294,11 +338,13 @@ function createFilmEntry(film) {
 
 function showFilms(films) {
   filmList.replaceChildren(...films.map(createFilmEntry));
+  sortFilmList(filmList, watchedSort.value);
   emptyList.hidden = films.length > 0;
 }
 
 function prependFilm(film) {
-  filmList.prepend(createFilmEntry(film));
+  filmList.prepend(createFilmEntry(film, --newestOrder));
+  sortFilmList(filmList, watchedSort.value);
   emptyList.hidden = true;
 }
 
@@ -392,7 +438,8 @@ watchlistForm.addEventListener("submit", (event) => {
     return;
   }
 
-  watchlist.prepend(createWatchlistEntry(film));
+  watchlist.prepend(createWatchlistEntry(film, --newestOrder));
+  sortFilmList(watchlist, watchlistSort.value);
   emptyWatchlist.hidden = true;
   watchlistForm.reset();
   watchlistTitleInput.focus();
@@ -412,6 +459,7 @@ ratingForm.addEventListener("submit", (event) => {
     film.rating = rating;
     showFilmRating(ratingElement, rating);
     ratingDialog.close();
+    sortFilmList(filmList, watchedSort.value);
   }
 });
 
