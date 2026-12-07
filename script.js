@@ -14,13 +14,44 @@ const watchFilmTitle = document.querySelector("#watch-film-title");
 const watchError = document.querySelector("#watch-error");
 const form = document.querySelector("#film-form");
 const titleInput = document.querySelector("#title");
+const genreSelect = document.querySelector("#category");
 const formError = document.querySelector("#form-error");
 const filmList = document.querySelector("#film-list");
 const emptyList = document.querySelector("#empty-list");
 const filmTemplate = document.querySelector("#film-template");
 const starTemplate = document.querySelector("#star-template");
 const maxRating = 10;
+const genreEmojis = new Map([
+  ["аниме", "🌸"],
+  ["биография", "👤"],
+  ["боевик", "💥"],
+  ["вестерн", "🤠"],
+  ["военный", "🎖️"],
+  ["детектив", "🔎"],
+  ["драма", "🎭"],
+  ["история", "🏛️"],
+  ["комедия", "😄"],
+  ["криминал", "🚔"],
+  ["мелодрама", "💞"],
+  ["мультфильм", "🖍️"],
+  ["приключения", "🧭"],
+  ["триллер", "😰"],
+  ["ужасы", "👻"],
+  ["фантастика", "🚀"],
+  ["фэнтези", "🪄"],
+]);
 let watchSelection;
+
+function genreLabel(genre) {
+  const emoji = genreEmojis.get(genre.toLocaleLowerCase("ru")) ?? "🎬";
+  const name = genre.charAt(0).toLocaleUpperCase("ru") + genre.slice(1);
+  return `${emoji} ${name}`;
+}
+
+genreSelect.append(...Array.from(genreEmojis.keys(), (genre) => {
+  const value = genre.charAt(0).toLocaleUpperCase("ru") + genre.slice(1);
+  return new Option(genreLabel(genre), value);
+}));
 
 viewSwitch.addEventListener("click", () => {
   const showWatchlist = watchlistView.hidden;
@@ -33,7 +64,7 @@ viewSwitch.addEventListener("click", () => {
 function createWatchlistEntry(film) {
   const entry = watchlistFilmTemplate.content.firstElementChild.cloneNode(true);
   entry.querySelector(".film-title").textContent = film.title;
-  entry.querySelector(".film-category").textContent = film.genre;
+  entry.querySelector(".film-category").textContent = genreLabel(film.genre);
   const rating = film.rating.toLocaleString("ru-RU", { minimumFractionDigits: 1 });
   entry.querySelector(".film-rating").textContent = `Кинопоиск ${rating}`;
 
@@ -130,7 +161,7 @@ function changeFilm(id, comment, error) {
 function createFilmEntry(film) {
   const entry = filmTemplate.content.firstElementChild.cloneNode(true);
   entry.querySelector(".film-title").textContent = film.title;
-  entry.querySelector(".film-category").textContent = film.category;
+  entry.querySelector(".film-category").textContent = genreLabel(film.category);
   const rating = entry.querySelector(".film-rating");
   if (film.rating === null) {
     rating.textContent = "Не оценено";
