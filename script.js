@@ -5,6 +5,8 @@ const viewSwitch = document.querySelector("#view-switch");
 const viewHeading = document.querySelector("#view-heading");
 const watchedView = document.querySelector("#watched-view");
 const watchlistView = document.querySelector("#watchlist-view");
+const watchlist = document.querySelector("#watchlist");
+const watchlistFilmTemplate = document.querySelector("#watchlist-film-template");
 const form = document.querySelector("#film-form");
 const titleInput = document.querySelector("#title");
 const formError = document.querySelector("#form-error");
@@ -23,6 +25,17 @@ viewSwitch.addEventListener("click", () => {
   viewHeading.textContent = showWatchlist ? "Хочу посмотреть" : "Просмотренные";
   viewSwitch.textContent = showWatchlist ? "Просмотренные" : "Хочу посмотреть";
 });
+
+function createWatchlistEntry(film) {
+  const entry = watchlistFilmTemplate.content.firstElementChild.cloneNode(true);
+  entry.querySelector(".film-title").textContent = film.title;
+  entry.querySelector(".film-details").textContent = film.genre;
+  const rating = film.rating.toLocaleString("ru-RU", { minimumFractionDigits: 1 });
+  entry.querySelector(".film-rating").textContent = `Кинопоиск ${rating}`;
+  return entry;
+}
+
+watchlist.replaceChildren(...kinopoiskTop100.map(createWatchlistEntry));
 
 for (let score = 1; score <= maxRating; score++) {
   const star = starTemplate.content.firstElementChild.cloneNode(true);

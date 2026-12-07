@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Фильмотека</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="watchlist-data.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -63,8 +64,18 @@
     </div>
 
     <div id="watchlist-view" hidden>
-      <p class="empty-list">В списке пока нет фильмов.</p>
+      <ol id="watchlist" class="film-list" role="list"></ol>
     </div>
+
+    <template id="watchlist-film-template">
+      <li class="film">
+        <div class="film-heading">
+          <h2 class="film-title"></h2>
+          <span class="film-rating"></span>
+        </div>
+        <p class="film-details"></p>
+      </li>
+    </template>
 
     <template id="film-template">
       <li class="film">
