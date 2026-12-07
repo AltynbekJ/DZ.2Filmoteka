@@ -21,36 +21,23 @@
           <input id="title" name="title" type="text" required>
         </div>
 
-        <div class="field-row">
-          <div class="field">
-            <label for="category">Категория</label>
-            <select id="category" name="category" required>
-              <option value="" disabled selected>Выберите категорию</option>
-              <option>Комедия</option>
-              <option>Драма</option>
-              <option>Боевик</option>
-              <option>Триллер</option>
-              <option>Ужасы</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="rating">Оценка</label>
-            <select id="rating" name="rating">
-              <option value="">Не оценено</option>
-              <option value="1">1 ★</option>
-              <option value="2">2 ★</option>
-              <option value="3">3 ★</option>
-              <option value="4">4 ★</option>
-              <option value="5">5 ★</option>
-              <option value="6">6 ★</option>
-              <option value="7">7 ★</option>
-              <option value="8">8 ★</option>
-              <option value="9">9 ★</option>
-              <option value="10">10 ★</option>
-            </select>
-          </div>
+        <div class="field">
+          <label for="category">Категория</label>
+          <select id="category" name="category" required>
+            <option value="" disabled selected>Выберите категорию</option>
+            <option>Комедия</option>
+            <option>Драма</option>
+            <option>Боевик</option>
+            <option>Триллер</option>
+            <option>Ужасы</option>
+          </select>
         </div>
+
+        <fieldset class="rating-field">
+          <legend>Оценка</legend>
+          <div id="rating-stars" class="rating-stars"></div>
+          <button id="clear-rating" class="button-secondary" type="button">Сбросить оценку</button>
+        </fieldset>
 
         <div class="field">
           <label for="comment">Комментарий</label>
@@ -76,7 +63,29 @@
         </div>
         <p class="film-details"><span class="film-category"></span><time class="film-date"></time></p>
         <p class="film-comment"></p>
+        <div class="film-actions">
+          <button class="edit-comment button-secondary" type="button">Изменить комментарий</button>
+          <button class="delete-film button-secondary" type="button">Удалить</button>
+        </div>
+        <form class="comment-editor" hidden>
+          <label class="field">
+            Комментарий
+            <textarea name="comment" rows="3"></textarea>
+          </label>
+          <div class="film-actions">
+            <button type="submit">Сохранить</button>
+            <button class="cancel-edit button-secondary" type="button">Отмена</button>
+          </div>
+        </form>
+        <p class="form-error film-error" role="alert"></p>
       </li>
+    </template>
+
+    <template id="star-template">
+      <label class="rating-choice">
+        <input type="radio" name="rating">
+        <span aria-hidden="true">☆</span>
+      </label>
     </template>
   </main>
 </body>
