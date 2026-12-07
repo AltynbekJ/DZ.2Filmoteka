@@ -43,7 +43,7 @@
           <fieldset class="rating-field">
             <legend>Оценка</legend>
             <div id="rating-stars" class="rating-stars"></div>
-            <button id="clear-rating" class="button-secondary" type="button">Сбросить оценку</button>
+            <button id="clear-rating" class="button-secondary clear-rating" type="button">Сбросить оценку</button>
           </fieldset>
 
           <div class="field">
@@ -64,16 +64,37 @@
     </div>
 
     <div id="watchlist-view" hidden>
+      <p id="empty-watchlist" class="empty-list" hidden>В списке пока нет фильмов.</p>
       <ol id="watchlist" class="film-list" role="list"></ol>
     </div>
 
+    <dialog id="watch-dialog" class="panel" aria-labelledby="watch-film-title">
+      <h2 id="watch-film-title" tabindex="-1" autofocus></h2>
+      <form id="watch-form">
+        <fieldset class="rating-field">
+          <legend>Оценка</legend>
+          <div class="rating-stars"></div>
+          <button class="button-secondary clear-rating" type="button">Сбросить оценку</button>
+        </fieldset>
+        <div class="field">
+          <label for="watch-comment">Комментарий</label>
+          <textarea id="watch-comment" name="comment" rows="3"></textarea>
+        </div>
+        <div class="film-actions">
+          <button type="submit">Сохранить</button>
+          <button id="cancel-watch" class="button-secondary" type="button">Отмена</button>
+        </div>
+        <p id="watch-error" class="form-error" role="alert"></p>
+      </form>
+    </dialog>
+
     <template id="watchlist-film-template">
-      <li class="film">
+      <li class="film watchlist-film">
         <div class="film-heading">
           <h2 class="film-title"></h2>
-          <span class="film-rating"></span>
+          <button class="mark-watched button-secondary" type="button" aria-haspopup="dialog">Просмотрел</button>
         </div>
-        <p class="film-details"></p>
+        <p class="film-details"><span class="film-category"></span><span class="film-rating"></span></p>
       </li>
     </template>
 

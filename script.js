@@ -6,17 +6,21 @@ const viewHeading = document.querySelector("#view-heading");
 const watchedView = document.querySelector("#watched-view");
 const watchlistView = document.querySelector("#watchlist-view");
 const watchlist = document.querySelector("#watchlist");
+const emptyWatchlist = document.querySelector("#empty-watchlist");
 const watchlistFilmTemplate = document.querySelector("#watchlist-film-template");
+const watchDialog = document.querySelector("#watch-dialog");
+const watchForm = document.querySelector("#watch-form");
+const watchFilmTitle = document.querySelector("#watch-film-title");
+const watchError = document.querySelector("#watch-error");
 const form = document.querySelector("#film-form");
 const titleInput = document.querySelector("#title");
 const formError = document.querySelector("#form-error");
 const filmList = document.querySelector("#film-list");
 const emptyList = document.querySelector("#empty-list");
 const filmTemplate = document.querySelector("#film-template");
-const ratingStars = document.querySelector("#rating-stars");
 const starTemplate = document.querySelector("#star-template");
-const clearRating = document.querySelector("#clear-rating");
 const maxRating = 10;
+let watchSelection;
 
 viewSwitch.addEventListener("click", () => {
   const showWatchlist = watchlistView.hidden;
@@ -29,54 +33,81 @@ viewSwitch.addEventListener("click", () => {
 function createWatchlistEntry(film) {
   const entry = watchlistFilmTemplate.content.firstElementChild.cloneNode(true);
   entry.querySelector(".film-title").textContent = film.title;
-  entry.querySelector(".film-details").textContent = film.genre;
+  entry.querySelector(".film-category").textContent = film.genre;
   const rating = film.rating.toLocaleString("ru-RU", { minimumFractionDigits: 1 });
   entry.querySelector(".film-rating").textContent = `Кинопоиск ${rating}`;
+
+  const button = entry.querySelector(".mark-watched");
+  button.setAttribute("aria-label", `Просмотрел фильм «${film.title}»`);
+  button.addEventListener("click", () => {
+    watchSelection = { film, entry };
+    watchFilmTitle.textContent = film.title;
+    watchError.textContent = "";
+    watchForm.reset();
+    watchDialog.showModal();
+  });
+
   return entry;
 }
 
-watchlist.replaceChildren(...kinopoiskTop100.map(createWatchlistEntry));
-
-for (let score = 1; score <= maxRating; score++) {
-  const star = starTemplate.content.firstElementChild.cloneNode(true);
-  const input = star.querySelector("input");
-  input.value = score;
-  input.setAttribute("aria-label", `${score} из ${maxRating}`);
-  star.style.setProperty("--star-size", `${14 + score * 2}px`);
-  star.addEventListener("pointerenter", (event) => {
-    if (event.pointerType !== "touch") showRating(score);
-  });
-  star.addEventListener("pointerleave", () => showRating());
-  ratingStars.append(star);
+function showWatchlist(watchedCatalogIds) {
+  const remaining = kinopoiskTop100.filter((film) => !watchedCatalogIds.includes(film.id));
+  watchlist.replaceChildren(...remaining.map(createWatchlistEntry));
+  emptyWatchlist.hidden = remaining.length > 0;
 }
 
-function showRating(score = Number(form.elements.rating.value)) {
-  Array.from(ratingStars.children).forEach((star, index) => {
-    star.lastElementChild.textContent = index < score ? "★" : "☆";
+function setupRating(ratingForm) {
+  const stars = ratingForm.querySelector(".rating-stars");
+  const clearRating = ratingForm.querySelector(".clear-rating");
+
+  function showRating(score = Number(ratingForm.elements.rating.value)) {
+    Array.from(stars.children).forEach((star, index) => {
+      star.lastElementChild.textContent = index < score ? "★" : "☆";
+    });
+  }
+
+  for (let score = 1; score <= maxRating; score++) {
+    const star = starTemplate.content.firstElementChild.cloneNode(true);
+    const input = star.querySelector("input");
+    input.value = score;
+    input.setAttribute("aria-label", `${score} из ${maxRating}`);
+    star.style.setProperty("--star-scale", (14 + score * 2) / 44);
+    star.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "touch") showRating(score);
+    });
+    star.addEventListener("pointerleave", () => showRating());
+    stars.append(star);
+  }
+
+  stars.addEventListener("change", () => showRating());
+  ratingForm.addEventListener("reset", () => showRating(0));
+  clearRating.addEventListener("click", () => {
+    const selected = stars.querySelector(":checked");
+    if (selected) selected.checked = false;
+    showRating();
   });
 }
 
-ratingStars.addEventListener("change", () => showRating());
-clearRating.addEventListener("click", () => {
-  const selected = ratingStars.querySelector(":checked");
-  if (selected) selected.checked = false;
-  showRating();
-});
+setupRating(form);
+setupRating(watchForm);
 
-function readFilms() {
-  const films = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+function readLibrary() {
+  const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+  const library = Array.isArray(saved) ? { films: saved, watchedCatalogIds: [] } : saved;
   // Records from the first version had no IDs. The next save persists these IDs.
-  return films.map((film, index) => ({ ...film, id: film.id ?? `legacy-${index}` }));
+  library.films = library.films.map((film, index) => ({ ...film, id: film.id ?? `legacy-${index}` }));
+  return library;
 }
 
-function saveFilms(films) {
-  localStorage.setItem(storageKey, JSON.stringify(films));
+function saveLibrary(library) {
+  localStorage.setItem(storageKey, JSON.stringify(library));
 }
 
 function changeFilm(id, comment, error) {
   error.textContent = "";
   try {
-    const films = readFilms();
+    const library = readLibrary();
+    const { films } = library;
     const index = films.findIndex((film) => film.id === id);
     if (index === -1) {
       error.textContent = "Фильм уже отсутствует в списке.";
@@ -88,7 +119,7 @@ function changeFilm(id, comment, error) {
     } else {
       films[index].comment = comment;
     }
-    saveFilms(films);
+    saveLibrary(library);
     return true;
   } catch {
     error.textContent = "Не удалось сохранить изменения в браузере.";
@@ -167,6 +198,11 @@ function showFilms(films) {
   emptyList.hidden = films.length > 0;
 }
 
+function prependFilm(film) {
+  filmList.prepend(createFilmEntry(film));
+  emptyList.hidden = true;
+}
+
 function localDate() {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -175,6 +211,51 @@ function localDate() {
 }
 
 titleInput.addEventListener("input", () => titleInput.setCustomValidity(""));
+
+document.querySelector("#cancel-watch").addEventListener("click", () => watchDialog.close());
+
+watchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!watchDialog.open) return;
+
+  watchError.textContent = "";
+  const { film: catalogFilm, entry } = watchSelection;
+  const fields = new FormData(watchForm);
+  const rating = fields.get("rating");
+  let library;
+  let film;
+
+  try {
+    library = readLibrary();
+    if (!library.watchedCatalogIds.includes(catalogFilm.id)) {
+      film = {
+        id: `kinopoisk-${catalogFilm.id}`,
+        title: catalogFilm.title,
+        category: catalogFilm.genre,
+        rating: rating ? Number(rating) : null,
+        dateAdded: localDate(),
+        comment: fields.get("comment").trim(),
+      };
+      library.films.unshift(film);
+      library.watchedCatalogIds.push(catalogFilm.id);
+      saveLibrary(library);
+    }
+  } catch {
+    watchError.textContent = "Не удалось перенести фильм в просмотренные.";
+    return;
+  }
+
+  if (film) {
+    prependFilm(film);
+  } else {
+    showFilms(library.films);
+  }
+  const neighbor = entry.nextElementSibling ?? entry.previousElementSibling;
+  watchDialog.close();
+  entry.remove();
+  emptyWatchlist.hidden = watchlist.children.length > 0;
+  (neighbor?.querySelector(".mark-watched") ?? viewSwitch).focus();
+});
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -199,22 +280,25 @@ form.addEventListener("submit", (event) => {
   };
 
   try {
-    saveFilms([film, ...readFilms()]);
+    const library = readLibrary();
+    library.films.unshift(film);
+    saveLibrary(library);
   } catch {
     formError.textContent = "Не удалось сохранить фильм в браузере.";
     return;
   }
 
-  filmList.prepend(createFilmEntry(film));
-  emptyList.hidden = true;
+  prependFilm(film);
   form.reset();
-  showRating();
   titleInput.focus();
 });
 
 try {
-  showFilms(readFilms());
+  const library = readLibrary();
+  showFilms(library.films);
+  showWatchlist(library.watchedCatalogIds);
 } catch {
   emptyList.hidden = true;
   formError.textContent = "Не удалось загрузить список фильмов.";
+  showWatchlist([]);
 }

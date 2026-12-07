@@ -4,6 +4,8 @@
   color: #26332c;
   background: #f3f5ef;
   line-height: 1.5;
+  --star-color: #e5ae00;
+  --star-outline: #806000;
 }
 
 * {
@@ -64,6 +66,17 @@ h2 {
 
 .panel {
   padding: clamp(1rem, 4vw, 1.75rem);
+}
+
+#watch-dialog {
+  width: min(calc(100% - 1rem), 36rem);
+  max-width: none;
+  max-height: calc(100% - 2rem);
+  color: inherit;
+}
+
+#watch-dialog::backdrop {
+  background: rgb(25 60 44 / 45%);
 }
 
 form,
@@ -153,22 +166,44 @@ button:hover {
 
 .rating-stars {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.2rem;
   margin-block: 0.25rem 0.5rem;
+  padding: 3px;
+  overflow-x: auto;
 }
 
 .rating-choice {
   position: relative;
   display: grid;
   place-items: center;
+  flex: 0 0 44px;
   width: 44px;
   height: 44px;
   border-radius: 0.5rem;
-  color: #24583f;
   cursor: pointer;
-  font-size: var(--star-size);
+  font-size: calc(44px * var(--star-scale));
   line-height: 1;
+}
+
+#watch-dialog .rating-stars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 44px));
+  overflow: visible;
+}
+
+#watch-dialog .rating-choice {
+  container-type: inline-size;
+  width: 100%;
+}
+
+#watch-dialog .rating-choice span {
+  font-size: calc(100cqi * var(--star-scale));
+}
+
+.rating-choice span,
+.film-rating[role="img"] {
+  color: var(--star-color);
+  -webkit-text-stroke: 1px var(--star-outline);
 }
 
 .rating-choice input {
@@ -231,6 +266,10 @@ button:hover {
   justify-content: space-between;
 }
 
+.watchlist-film .film-heading {
+  align-items: center;
+}
+
 .film-title {
   font-size: 1.15rem;
 }
@@ -238,6 +277,10 @@ button:hover {
 .film-rating {
   color: #24583f;
   font-weight: 650;
+}
+
+.film-rating[role="img"] {
+  white-space: nowrap;
 }
 
 .film-details {
