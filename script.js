@@ -104,7 +104,7 @@ watchedSort.addEventListener("change", () => {
   saveViewPreferences();
 });
 
-function genreKey(name) {
+function nameKey(name) {
   return name.trim().toLocaleLowerCase("ru");
 }
 
@@ -113,7 +113,7 @@ function capitalizeName(name) {
 }
 
 function genreLabel(genre) {
-  const emoji = genreEmojis.get(genreKey(genre)) ?? "🎬";
+  const emoji = genreEmojis.get(nameKey(genre)) ?? "🎬";
   return `${emoji} ${capitalizeName(genre)}`;
 }
 
@@ -121,7 +121,7 @@ function showGenreOptions(customGenres) {
   genreEmojis = new Map(builtInGenreEmojis);
   const names = Array.from(builtInGenreEmojis.keys(), capitalizeName);
   for (const { name, emoji } of customGenres) {
-    genreEmojis.set(genreKey(name), emoji);
+    genreEmojis.set(nameKey(name), emoji);
     names.push(name);
   }
   for (const select of genreSelects) {
@@ -452,7 +452,7 @@ genreForm.addEventListener("submit", (event) => {
   event.preventDefault();
   genreError.textContent = "";
   const name = capitalizeName(genreNameInput.value.trim());
-  const key = genreKey(name);
+  const key = nameKey(name);
   if (!name) {
     genreNameInput.setCustomValidity("Введите название жанра.");
     genreNameInput.reportValidity();
@@ -463,7 +463,7 @@ genreForm.addEventListener("submit", (event) => {
   try {
     library = readLibrary();
     const duplicate = builtInGenreEmojis.has(key) ||
-      library.customGenres.some((genre) => genreKey(genre.name) === key);
+      library.customGenres.some((genre) => nameKey(genre.name) === key);
     if (duplicate) {
       genreNameInput.setCustomValidity("Такой жанр уже есть.");
       genreNameInput.reportValidity();
@@ -498,6 +498,16 @@ watchlistForm.addEventListener("submit", (event) => {
 
   try {
     const library = readLibrary();
+    const titleKey = nameKey(film.title);
+    const genre = nameKey(film.genre);
+    const duplicate = library.watchlistFilms.some((savedFilm) =>
+      nameKey(savedFilm.title) === titleKey && nameKey(savedFilm.genre) === genre
+    );
+    if (duplicate) {
+      watchlistError.textContent = "Такой фильм с этим жанром уже есть в списке.";
+      return;
+    }
+
     library.watchlistFilms.unshift(film);
     saveLibrary(library);
   } catch {
