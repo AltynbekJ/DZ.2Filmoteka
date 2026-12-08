@@ -1,6 +1,7 @@
 "use strict";
 
 const storageKey = "filmoteka.films";
+const viewPreferencesKey = "filmoteka.viewPreferences";
 const viewSwitch = document.querySelector("#view-switch");
 const viewHeading = document.querySelector("#view-heading");
 const watchedView = document.querySelector("#watched-view");
@@ -94,8 +95,14 @@ function sortFilmList(list, mode) {
   if (focused && focused !== document.activeElement) focused.focus();
 }
 
-watchlistSort.addEventListener("change", () => sortFilmList(watchlist, watchlistSort.value));
-watchedSort.addEventListener("change", () => sortFilmList(filmList, watchedSort.value));
+watchlistSort.addEventListener("change", () => {
+  sortFilmList(watchlist, watchlistSort.value);
+  saveViewPreferences();
+});
+watchedSort.addEventListener("change", () => {
+  sortFilmList(filmList, watchedSort.value);
+  saveViewPreferences();
+});
 
 function genreKey(name) {
   return name.trim().toLocaleLowerCase("ru");
@@ -125,12 +132,45 @@ function showGenreOptions(customGenres) {
   }
 }
 
-viewSwitch.addEventListener("click", () => {
-  const showWatchlist = watchlistView.hidden;
+function setActiveView(showWatchlist) {
   watchedView.hidden = showWatchlist;
   watchlistView.hidden = !showWatchlist;
   viewHeading.textContent = showWatchlist ? "Хочу посмотреть" : "Просмотренные";
   viewSwitch.textContent = showWatchlist ? "Просмотренные" : "Хочу посмотреть";
+}
+
+function saveViewPreferences() {
+  try {
+    localStorage.setItem(viewPreferencesKey, JSON.stringify({
+      showWatchlist: !watchlistView.hidden,
+      watchedSort: watchedSort.value,
+      watchlistSort: watchlistSort.value,
+    }));
+  } catch {
+    // The current view still works when preferences cannot be saved.
+  }
+}
+
+function restoreViewPreferences() {
+  try {
+    const preferences = JSON.parse(localStorage.getItem(viewPreferencesKey) ?? "{}");
+    setActiveView(preferences.showWatchlist === true);
+    for (const [select, value] of [
+      [watchedSort, preferences.watchedSort],
+      [watchlistSort, preferences.watchlistSort],
+    ]) {
+      if (Array.from(select.options).some((option) => option.value === value)) {
+        select.value = value;
+      }
+    }
+  } catch {
+    // Leave the page defaults in place if preferences cannot be read.
+  }
+}
+
+viewSwitch.addEventListener("click", () => {
+  setActiveView(watchlistView.hidden);
+  saveViewPreferences();
 });
 
 function createWatchlistEntry(film, order, fromCatalog = false) {
@@ -570,6 +610,8 @@ form.addEventListener("submit", (event) => {
   form.reset();
   titleInput.focus();
 });
+
+restoreViewPreferences();
 
 try {
   const library = readLibrary();
