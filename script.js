@@ -265,6 +265,18 @@ function showFilmRating(element, score) {
   }
 }
 
+function removeFilmEntry(entry, restoreFocus = entry.contains(document.activeElement)) {
+  if (ratingDialog.open && ratingSelection.film.id === filmEntries.get(entry).film.id) {
+    ratingDialog.close();
+    restoreFocus = true;
+  }
+
+  const neighbor = entry.nextElementSibling ?? entry.previousElementSibling;
+  entry.remove();
+  emptyList.hidden = filmList.children.length > 0;
+  if (restoreFocus) (neighbor?.querySelector(".delete-film") ?? titleInput).focus();
+}
+
 function createFilmEntry(film, order) {
   const entry = filmTemplate.content.firstElementChild.cloneNode(true);
   filmEntries.set(entry, { film, order });
@@ -327,14 +339,26 @@ function createFilmEntry(film, order) {
   deleteButton.addEventListener("click", () => {
     if (!changeFilm(film.id, null, error)) return;
 
-    const neighbor = entry.nextElementSibling ?? entry.previousElementSibling;
-    entry.remove();
-    emptyList.hidden = filmList.children.length > 0;
-    (neighbor?.querySelector(".delete-film") ?? titleInput).focus();
+    removeFilmEntry(entry, true);
   });
 
   return entry;
 }
+
+window.addEventListener("storage", (event) => {
+  if (event.storageArea !== localStorage || (event.key !== storageKey && event.key !== null)) return;
+
+  let savedIds;
+  try {
+    savedIds = new Set(readLibrary().films.map((film) => film.id));
+  } catch {
+    return;
+  }
+
+  for (const entry of Array.from(filmList.children)) {
+    if (!savedIds.has(filmEntries.get(entry).film.id)) removeFilmEntry(entry);
+  }
+});
 
 function showFilms(films) {
   filmList.replaceChildren(...films.map(createFilmEntry));
