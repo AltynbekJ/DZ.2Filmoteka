@@ -65,6 +65,7 @@ const builtInGenreEmojis = new Map([
   ["фэнтези", "🪄"],
 ]);
 let genreEmojis = builtInGenreEmojis;
+let shownCustomGenres;
 let activeGenreSelect;
 let watchSelection;
 let ratingSelection;
@@ -85,7 +86,7 @@ function sortFilmList(list, mode) {
     const a = filmEntries.get(first);
     const b = filmEntries.get(second);
     const difference = compare ? compare(a.film, b.film) : 0;
-    return difference || a.order - b.order;
+    return difference || (mode === "date-asc" ? b.order - a.order : a.order - b.order);
   });
   const focused = list.contains(document.activeElement) ? document.activeElement : null;
   sorted.forEach((entry, index) => {
@@ -117,7 +118,22 @@ function genreLabel(genre) {
   return `${emoji} ${capitalizeName(genre)}`;
 }
 
+function showSelectedGenre(select) {
+  select.nextElementSibling.textContent = select.selectedOptions[0]?.textContent ?? "";
+}
+
+for (const select of genreSelects) {
+  select.addEventListener("input", () => showSelectedGenre(select));
+  select.addEventListener("change", () => showSelectedGenre(select));
+  select.form.addEventListener("reset", () => queueMicrotask(() => showSelectedGenre(select)));
+}
+
 function showGenreOptions(customGenres) {
+  if (shownCustomGenres?.length === customGenres.length && customGenres.every((genre, index) =>
+    shownCustomGenres[index].name === genre.name && shownCustomGenres[index].emoji === genre.emoji
+  )) return;
+
+  shownCustomGenres = customGenres;
   genreEmojis = new Map(builtInGenreEmojis);
   const names = Array.from(builtInGenreEmojis.keys(), capitalizeName);
   for (const { name, emoji } of customGenres) {
@@ -129,6 +145,7 @@ function showGenreOptions(customGenres) {
     const options = names.map((name) => new Option(genreLabel(name), name));
     select.replaceChildren(select.options[0], ...options);
     select.value = selected;
+    showSelectedGenre(select);
   }
 }
 
@@ -173,6 +190,22 @@ viewSwitch.addEventListener("click", () => {
   saveViewPreferences();
 });
 
+function entriesByFilmId(list) {
+  return new Map(Array.from(list.children, (entry) => [filmEntries.get(entry).film.id, entry]));
+}
+
+function removeWatchlistEntry(entry, restoreFocus = entry.contains(document.activeElement)) {
+  if (watchDialog.open && watchSelection.entry === entry) {
+    watchDialog.close();
+    restoreFocus = true;
+  }
+
+  const neighbor = entry.nextElementSibling ?? entry.previousElementSibling;
+  entry.remove();
+  emptyWatchlist.hidden = watchlist.children.length > 0;
+  if (restoreFocus) (neighbor?.querySelector(".mark-watched") ?? watchlistTitleInput).focus();
+}
+
 function createWatchlistEntry(film, order, fromCatalog = false) {
   const entry = watchlistFilmTemplate.content.firstElementChild.cloneNode(true);
   filmEntries.set(entry, { film, order });
@@ -195,15 +228,47 @@ function createWatchlistEntry(film, order, fromCatalog = false) {
     watchDialog.showModal();
   });
 
+  if (!fromCatalog) {
+    entry.classList.add("personal-watchlist-film");
+    const removeButton = entry.querySelector(".remove-watchlist");
+    const error = entry.querySelector(".film-error");
+    removeButton.hidden = false;
+    removeButton.setAttribute("aria-label", `Убрать из планов фильм «${film.title}»`);
+    removeButton.addEventListener("click", () => {
+      error.textContent = "";
+      try {
+        const library = readLibrary();
+        const index = library.watchlistFilms.findIndex((savedFilm) => savedFilm.id === film.id);
+        if (index !== -1) {
+          library.watchlistFilms.splice(index, 1);
+          saveLibrary(library);
+        }
+      } catch {
+        error.textContent = "Не удалось убрать фильм из планов.";
+        return;
+      }
+      removeWatchlistEntry(entry, true);
+    });
+  }
+
   return entry;
 }
 
 function showWatchlist(watchlistFilms, watchedCatalogIds) {
-  const catalogEntries = kinopoiskTop100
-    .filter((film) => !watchedCatalogIds.includes(film.id))
-    .map((film, index) => createWatchlistEntry(film, watchlistFilms.length + index, true));
-  const personalEntries = watchlistFilms.map((film, index) => createWatchlistEntry(film, index));
-  watchlist.replaceChildren(...personalEntries, ...catalogEntries);
+  const existing = entriesByFilmId(watchlist);
+  const watchedIds = new Set(watchedCatalogIds);
+  const catalogFilms = kinopoiskTop100.filter((film) => !watchedIds.has(film.id));
+  const films = [...watchlistFilms, ...catalogFilms];
+  films.forEach((film, order) => {
+    const entry = existing.get(film.id);
+    if (entry) {
+      existing.delete(film.id);
+      filmEntries.get(entry).order = order;
+    } else {
+      watchlist.append(createWatchlistEntry(film, order, order >= watchlistFilms.length));
+    }
+  });
+  for (const entry of existing.values()) removeWatchlistEntry(entry);
   sortFilmList(watchlist, watchlistSort.value);
   emptyWatchlist.hidden = watchlist.children.length > 0;
 }
@@ -308,6 +373,11 @@ function showFilmRating(element, score) {
   }
 }
 
+function showFilmComment(element, comment) {
+  element.textContent = comment;
+  element.hidden = !comment;
+}
+
 function removeFilmEntry(entry, restoreFocus = entry.contains(document.activeElement)) {
   if (ratingDialog.open && ratingSelection.film.id === filmEntries.get(entry).film.id) {
     ratingDialog.close();
@@ -334,8 +404,7 @@ function createFilmEntry(film, order) {
   date.setAttribute("aria-label", `Добавлено ${date.textContent}`);
 
   const comment = entry.querySelector(".film-comment");
-  comment.textContent = film.comment;
-  comment.hidden = !film.comment;
+  showFilmComment(comment, film.comment);
 
   const editRatingButton = entry.querySelector(".edit-rating");
   const editButton = entry.querySelector(".edit-comment");
@@ -373,8 +442,8 @@ function createFilmEntry(film, order) {
     event.preventDefault();
     const newComment = commentInput.value.trim();
     if (changeFilm(film.id, { comment: newComment }, error)) {
-      comment.textContent = newComment;
-      comment.hidden = !newComment;
+      film.comment = newComment;
+      showFilmComment(comment, newComment);
       closeEditor();
     }
   });
@@ -388,26 +457,59 @@ function createFilmEntry(film, order) {
   return entry;
 }
 
-window.addEventListener("storage", (event) => {
-  if (event.storageArea !== localStorage || (event.key !== storageKey && event.key !== null)) return;
-
-  let savedIds;
-  try {
-    savedIds = new Set(readLibrary().films.map((film) => film.id));
-  } catch {
-    return;
+function updateFilmEntry(entry, savedFilm, order) {
+  const data = filmEntries.get(entry);
+  const { film } = data;
+  data.order = order;
+  if (film.rating !== savedFilm.rating) {
+    if (ratingDialog.open && ratingSelection.film === film &&
+        ratingForm.elements.rating.value === String(film.rating ?? "")) {
+      setEditedRating(savedFilm.rating);
+    }
+    film.rating = savedFilm.rating;
+    showFilmRating(entry.querySelector(".film-rating"), film.rating);
   }
-
-  for (const entry of Array.from(filmList.children)) {
-    if (!savedIds.has(filmEntries.get(entry).film.id)) removeFilmEntry(entry);
+  if (film.comment !== savedFilm.comment) {
+    const editor = entry.querySelector(".comment-editor");
+    if (!editor.hidden && editor.elements.comment.value === (film.comment ?? "")) {
+      editor.elements.comment.value = savedFilm.comment ?? "";
+    }
+    film.comment = savedFilm.comment;
+    showFilmComment(entry.querySelector(".film-comment"), film.comment);
   }
-});
+}
 
 function showFilms(films) {
-  filmList.replaceChildren(...films.map(createFilmEntry));
+  const existing = entriesByFilmId(filmList);
+  films.forEach((film, order) => {
+    const entry = existing.get(film.id);
+    if (entry) {
+      existing.delete(film.id);
+      updateFilmEntry(entry, film, order);
+    } else {
+      filmList.append(createFilmEntry(film, order));
+    }
+  });
+  for (const entry of existing.values()) removeFilmEntry(entry);
   sortFilmList(filmList, watchedSort.value);
   emptyList.hidden = films.length > 0;
 }
+
+function showLibrary(library) {
+  showGenreOptions(library.customGenres);
+  showFilms(library.films);
+  showWatchlist(library.watchlistFilms, library.watchedCatalogIds);
+}
+
+window.addEventListener("storage", (event) => {
+  if (event.storageArea !== localStorage || (event.key !== storageKey && event.key !== null)) return;
+
+  try {
+    showLibrary(readLibrary());
+  } catch {
+    formError.textContent = "Не удалось обновить список фильмов.";
+  }
+});
 
 function prependFilm(film) {
   filmList.prepend(createFilmEntry(film, --newestOrder));
@@ -431,22 +533,25 @@ function readFilmTitle(input) {
   return capitalizeName(title);
 }
 
-for (const input of [titleInput, watchlistTitleInput]) {
-  input.addEventListener("input", () => input.setCustomValidity(""));
+for (const field of document.querySelectorAll("[data-required-message]")) {
+  field.addEventListener("invalid", () => {
+    if (field.validity.valueMissing) field.setCustomValidity(field.dataset.requiredMessage);
+  });
+  field.addEventListener("input", () => field.setCustomValidity(""));
+  field.addEventListener("change", () => field.setCustomValidity(""));
+  field.form.addEventListener("reset", () => field.setCustomValidity(""));
 }
 
 for (const button of document.querySelectorAll("[data-genre-target]")) {
   button.addEventListener("click", () => {
     activeGenreSelect = document.getElementById(button.dataset.genreTarget);
     genreForm.reset();
-    genreNameInput.setCustomValidity("");
     genreError.textContent = "";
     genreDialog.showModal();
   });
 }
 
 document.querySelector("#cancel-genre").addEventListener("click", () => genreDialog.close());
-genreNameInput.addEventListener("input", () => genreNameInput.setCustomValidity(""));
 
 genreForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -480,6 +585,8 @@ genreForm.addEventListener("submit", (event) => {
 
   showGenreOptions(library.customGenres);
   activeGenreSelect.value = name;
+  activeGenreSelect.setCustomValidity("");
+  showSelectedGenre(activeGenreSelect);
   genreDialog.close();
   activeGenreSelect.focus();
 });
@@ -582,11 +689,7 @@ watchForm.addEventListener("submit", (event) => {
   } else {
     showFilms(library.films);
   }
-  const neighbor = entry.nextElementSibling ?? entry.previousElementSibling;
-  watchDialog.close();
-  entry.remove();
-  emptyWatchlist.hidden = watchlist.children.length > 0;
-  (neighbor?.querySelector(".mark-watched") ?? viewSwitch).focus();
+  removeWatchlistEntry(entry, true);
 });
 
 form.addEventListener("submit", (event) => {
@@ -624,10 +727,7 @@ form.addEventListener("submit", (event) => {
 restoreViewPreferences();
 
 try {
-  const library = readLibrary();
-  showGenreOptions(library.customGenres);
-  showFilms(library.films);
-  showWatchlist(library.watchlistFilms, library.watchedCatalogIds);
+  showLibrary(readLibrary());
 } catch {
   showGenreOptions([]);
   emptyList.hidden = true;
