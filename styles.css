@@ -205,6 +205,16 @@ button:hover {
   overflow: visible;
 }
 
+#rating-dialog .rating-stars {
+  grid-template-columns: repeat(10, 44px);
+}
+
+@media (max-width: 34rem) {
+  #rating-dialog .rating-stars {
+    grid-template-columns: repeat(5, 44px);
+  }
+}
+
 .rating-modal .rating-choice {
   container-type: inline-size;
   width: 100%;
