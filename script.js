@@ -192,7 +192,10 @@ function setupRating(ratingForm) {
   }
 
   stars.addEventListener("change", () => showRating());
-  ratingForm.addEventListener("reset", () => showRating(0));
+  ratingForm.addEventListener("reset", () => {
+    showRating(0);
+    stars.scrollLeft = 0;
+  });
   clearRating.addEventListener("click", () => {
     const selected = stars.querySelector(":checked");
     if (selected) selected.checked = false;
