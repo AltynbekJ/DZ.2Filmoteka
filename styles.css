@@ -195,6 +195,10 @@ button:hover {
   line-height: 1;
 }
 
+.rating-modal h2 {
+  overflow-wrap: anywhere;
+}
+
 .rating-modal .rating-stars {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 44px));
