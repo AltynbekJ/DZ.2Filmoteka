@@ -39,6 +39,10 @@ const commentDialog = document.querySelector("#comment-dialog");
 const commentForm = document.querySelector("#comment-form");
 const commentText = document.querySelector("#comment-text");
 const commentError = document.querySelector("#comment-error");
+const deleteFilmDialog = document.querySelector("#delete-film-dialog");
+const deleteFilmForm = document.querySelector("#delete-film-form");
+const deleteFilmName = document.querySelector("#delete-film-name");
+const deleteFilmError = document.querySelector("#delete-film-error");
 const form = document.querySelector("#film-form");
 const titleInput = document.querySelector("#title");
 const genreSelects = document.querySelectorAll("[data-genre-field]");
@@ -47,6 +51,7 @@ const genreForm = document.querySelector("#genre-form");
 const genreNameInput = document.querySelector("#genre-name");
 const genreError = document.querySelector("#genre-error");
 const formError = document.querySelector("#form-error");
+const formStatus = document.querySelector("#form-status");
 const filmList = document.querySelector("#film-list");
 const watchedSearch = document.querySelector("#watched-search");
 const watchedSearchToggle = document.querySelector("#watched-search-toggle");
@@ -94,6 +99,7 @@ let activeGenreSelect;
 let watchSelection;
 let ratingSelection;
 let commentSelection;
+let pendingDeletion;
 let newestOrder = 0;
 let watchlistResults = new Set();
 let remainingRecommendations = [];
@@ -159,8 +165,16 @@ function nameKey(name) {
   return name.trim().toLocaleLowerCase("ru");
 }
 
+function filmSearchKey(value) {
+  return nameKey(value).replaceAll("ё", "е");
+}
+
 function capitalizeName(name) {
   return name.charAt(0).toLocaleUpperCase("ru") + name.slice(1);
+}
+
+function capitalizeFilmTitle(title) {
+  return title.replace(/\p{L}/u, (letter) => letter.toLocaleUpperCase("ru"));
 }
 
 function genreLabel(genre) {
@@ -275,7 +289,16 @@ function resetWatchlistRecommendation() {
 
 function recommendWatchlistFilm() {
   if (!watchlistResults.size) return;
-  if (!remainingRecommendations.length) remainingRecommendations = [...watchlistResults];
+  if (!remainingRecommendations.length) {
+    const seen = new Set();
+    for (const entry of watchlistResults) {
+      const { film } = filmEntries.get(entry);
+      const key = JSON.stringify([nameKey(film.title), nameKey(film.genre)]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      remainingRecommendations.push(entry);
+    }
+  }
   const index = Math.floor(Math.random() * remainingRecommendations.length);
   [recommendedEntry] = remainingRecommendations.splice(index, 1);
   const { film, fromCatalog } = filmEntries.get(recommendedEntry);
@@ -299,11 +322,11 @@ watchRecommendedFilm.addEventListener("click", () => {
 function matchesFilm(film, query, genre, minimumRating) {
   return (!genre || nameKey(film.genre ?? film.category) === genre) &&
     (!minimumRating || film.rating >= minimumRating) &&
-    nameKey(film.title).includes(query);
+    filmSearchKey(film.title).includes(query);
 }
 
 function updateWatchedResults() {
-  const query = nameKey(watchedSearch.value);
+  const query = filmSearchKey(watchedSearch.value);
   const genre = watchedGenreFilter.value;
   const minimumRating = Number(watchedRatingFilter.value);
   const hasFilters = Boolean(query || genre || minimumRating);
@@ -315,6 +338,7 @@ function updateWatchedResults() {
     if (!entry.hidden) hasResults = true;
   }
 
+  formStatus.textContent = "";
   watchedSearchToggle.classList.toggle("has-filters", hasFilters);
   emptyList.textContent = hasFilters ? "Фильмы не найдены" : "Фильмов пока нет.";
   emptyList.hidden = hasResults;
@@ -322,7 +346,7 @@ function updateWatchedResults() {
 }
 
 function updateWatchlistResults() {
-  const query = nameKey(watchlistSearch.value);
+  const query = filmSearchKey(watchlistSearch.value);
   const genre = watchlistGenreFilter.value;
   const minimumRating = Number(watchlistRatingFilter.value);
   const source = watchlistSourceFilter.value;
@@ -528,7 +552,7 @@ for (const draftForm of [form, watchForm]) {
   button.addEventListener("click", () => {
     const title = draftForm === watchForm ? watchSelection.film.title : titleInput.value.trim();
     const score = field.value ? Number(field.value) : null;
-    openRatingDialog(title ? capitalizeName(title) : "Оценка фильма", score, { button, field });
+    openRatingDialog(title ? capitalizeFilmTitle(title) : "Оценка фильма", score, { button, field });
   });
   draftForm.addEventListener("reset", () => {
     field.value = "";
@@ -612,6 +636,8 @@ function openCommentDialog(comment, selection) {
   commentError.textContent = "";
   selection.button.focus();
   commentDialog.showModal();
+  commentText.setSelectionRange(0, 0);
+  commentText.scrollTop = 0;
 }
 
 function removeFilmEntry(entry, restoreFocus = entry.contains(document.activeElement)) {
@@ -621,6 +647,10 @@ function removeFilmEntry(entry, restoreFocus = entry.contains(document.activeEle
   }
   if (commentDialog.open && entry.contains(commentSelection.button)) {
     commentDialog.close();
+    restoreFocus = true;
+  }
+  if (deleteFilmDialog.open && pendingDeletion === entry) {
+    deleteFilmDialog.close();
     restoreFocus = true;
   }
 
@@ -647,7 +677,6 @@ function createFilmEntry(film, order) {
   showCommentButton(commentButton, film.comment);
   const deleteButton = entry.querySelector(".delete-film");
   deleteButton.setAttribute("aria-label", `Удалить фильм «${film.title}»`);
-  const error = entry.querySelector(".film-error");
 
   ratingButton.addEventListener("click", () => {
     openRatingDialog(film.title, film.rating, { button: ratingButton, film });
@@ -658,9 +687,11 @@ function createFilmEntry(film, order) {
   });
 
   deleteButton.addEventListener("click", () => {
-    if (!changeFilm(film.id, null, error)) return;
-
-    removeFilmEntry(entry, true);
+    pendingDeletion = entry;
+    deleteFilmName.textContent = film.title;
+    deleteFilmError.textContent = "";
+    deleteButton.focus();
+    deleteFilmDialog.showModal();
   });
 
   return entry;
@@ -720,9 +751,11 @@ window.addEventListener("storage", (event) => {
 });
 
 function prependFilm(film) {
-  filmList.prepend(createFilmEntry(film, --newestOrder));
+  const entry = createFilmEntry(film, --newestOrder);
+  filmList.prepend(entry);
   sortFilmList(filmList, watchedSort.value);
   updateWatchedResults();
+  return entry;
 }
 
 function localDate() {
@@ -738,7 +771,7 @@ function readFilmTitle(input) {
     input.setCustomValidity("Введите название фильма.");
     input.reportValidity();
   }
-  return capitalizeName(title);
+  return capitalizeFilmTitle(title);
 }
 
 for (const field of document.querySelectorAll("[data-required-message]")) {
@@ -840,6 +873,17 @@ watchlistForm.addEventListener("submit", (event) => {
 document.querySelector("#cancel-watch").addEventListener("click", () => watchDialog.close());
 document.querySelector("#cancel-rating").addEventListener("click", () => ratingDialog.close());
 document.querySelector("#cancel-comment").addEventListener("click", () => commentDialog.close());
+document.querySelector("#cancel-delete-film").addEventListener("click", () => deleteFilmDialog.close());
+
+deleteFilmForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!deleteFilmDialog.open) return;
+
+  const { film } = filmEntries.get(pendingDeletion);
+  if (!changeFilm(film.id, null, deleteFilmError)) return;
+  deleteFilmDialog.close();
+  removeFilmEntry(pendingDeletion, true);
+});
 
 commentForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -928,6 +972,7 @@ watchForm.addEventListener("submit", (event) => {
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   formError.textContent = "";
+  formStatus.textContent = "";
 
   const fields = new FormData(form);
   const title = readFilmTitle(titleInput);
@@ -952,7 +997,8 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
-  prependFilm(film);
+  const entry = prependFilm(film);
+  if (entry.hidden) formStatus.textContent = "Фильм добавлен. Его скрывают текущие условия поиска.";
   form.reset();
   titleInput.focus();
 });

@@ -52,6 +52,7 @@
           <button type="submit">Добавить</button>
           <p id="form-error" class="form-error" role="alert"></p>
         </form>
+        <p id="form-status" class="form-status" role="status"></p>
       </section>
 
       <section class="collection" aria-labelledby="list-heading">
@@ -267,6 +268,18 @@
       </form>
     </dialog>
 
+    <dialog id="delete-film-dialog" class="panel modal" aria-labelledby="delete-film-heading" aria-describedby="delete-film-name">
+      <h2 id="delete-film-heading">Удалить фильм?</h2>
+      <p id="delete-film-name"></p>
+      <form id="delete-film-form">
+        <div class="film-actions">
+          <button type="submit">Удалить</button>
+          <button id="cancel-delete-film" class="button-secondary" type="button" autofocus>Отмена</button>
+        </div>
+        <p id="delete-film-error" class="form-error" role="alert"></p>
+      </form>
+    </dialog>
+
     <template id="watchlist-film-template">
       <li class="film watchlist-film">
         <div class="film-heading">
@@ -285,7 +298,7 @@
       <li class="film">
         <div class="film-heading">
           <h3 class="film-title"></h3>
-          <button class="delete-film button-secondary film-remove" type="button" title="Удалить фильм"><span aria-hidden="true">×</span></button>
+          <button class="delete-film button-secondary film-remove" type="button" title="Удалить фильм" aria-haspopup="dialog" aria-controls="delete-film-dialog"><span aria-hidden="true">×</span></button>
         </div>
         <p class="film-details">
           <span class="film-category"></span>
@@ -293,7 +306,6 @@
           <button class="button-secondary comment-trigger edit-comment" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
           <time class="film-date"></time>
         </p>
-        <p class="form-error film-error" role="alert"></p>
       </li>
     </template>
 

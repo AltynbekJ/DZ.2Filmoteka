@@ -128,8 +128,14 @@ h2 {
 }
 
 #genre-dialog,
-#comment-dialog {
+#comment-dialog,
+#delete-film-dialog {
   width: min(calc(100% - 1rem), 28rem);
+}
+
+#delete-film-name {
+  margin-top: 0.5rem;
+  overflow-wrap: anywhere;
 }
 
 .genre-fields {
@@ -366,6 +372,11 @@ button:hover {
   display: none;
 }
 
+.form-status:not(:empty) {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
 .collection {
   margin-top: 1.75rem;
 }
@@ -579,7 +590,8 @@ button:hover {
   overflow-wrap: anywhere;
 }
 
-#comment-form .film-actions {
+#comment-form .film-actions,
+#delete-film-form .film-actions {
   margin-top: 0;
 }
 
