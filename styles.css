@@ -315,6 +315,16 @@ button:hover {
   margin-top: 0.75rem;
 }
 
+.watchlist-pick,
+.watchlist-recommendation {
+  margin-top: 0.75rem;
+}
+
+.watchlist-pick:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .empty-list {
   margin-top: 0.65rem;
   color: #4d5e54;

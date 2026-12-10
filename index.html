@@ -147,6 +147,18 @@
             <option value="rating-desc">Сначала высокая оценка</option>
           </select>
         </div>
+        <button id="pick-watchlist-film" class="watchlist-pick" type="button" aria-controls="watchlist-recommendation" disabled>Подобрать фильм</button>
+        <section id="watchlist-recommendation" class="film watchlist-recommendation" aria-labelledby="recommendation-title" hidden>
+          <h2 id="recommendation-title" class="film-title" tabindex="-1"></h2>
+          <p class="film-details"><span class="film-category"></span><span class="film-rating"></span></p>
+          <p id="recommendation-status" class="empty-list" role="status" hidden>Все варианты показаны</p>
+          <div>
+            <div class="film-actions">
+              <button id="next-watchlist-film" class="button-secondary" type="button">Другой фильм</button>
+              <button id="watch-recommended-film" type="button" aria-haspopup="dialog">Просмотрел</button>
+            </div>
+          </div>
+        </section>
         <p id="empty-watchlist" class="empty-list" role="status" hidden>В списке пока нет фильмов.</p>
         <ol id="watchlist" class="film-list" role="list"></ol>
       </div>
