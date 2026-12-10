@@ -7,6 +7,7 @@ const viewHeading = document.querySelector("#view-heading");
 const watchedView = document.querySelector("#watched-view");
 const watchlistView = document.querySelector("#watchlist-view");
 const watchlist = document.querySelector("#watchlist");
+const watchlistSearch = document.querySelector("#watchlist-search");
 const watchlistSort = document.querySelector("#watchlist-sort");
 const watchlistForm = document.querySelector("#watchlist-form");
 const watchlistTitleInput = document.querySelector("#watchlist-title");
@@ -194,15 +195,31 @@ function entriesByFilmId(list) {
   return new Map(Array.from(list.children, (entry) => [filmEntries.get(entry).film.id, entry]));
 }
 
+function updateWatchlistResults() {
+  const query = nameKey(watchlistSearch.value);
+  let hasResults = false;
+  for (const entry of watchlist.children) {
+    const { film } = filmEntries.get(entry);
+    entry.hidden = !nameKey(film.title).includes(query);
+    if (!entry.hidden) hasResults = true;
+  }
+  emptyWatchlist.textContent = query ? "Фильмы не найдены" : "В списке пока нет фильмов.";
+  emptyWatchlist.hidden = hasResults;
+}
+
+watchlistSearch.addEventListener("input", updateWatchlistResults);
+
 function removeWatchlistEntry(entry, restoreFocus = entry.contains(document.activeElement)) {
   if (watchDialog.open && watchSelection.entry === entry) {
     watchDialog.close();
     restoreFocus = true;
   }
 
-  const neighbor = entry.nextElementSibling ?? entry.previousElementSibling;
+  const visibleEntries = Array.from(watchlist.children).filter((item) => !item.hidden);
+  const index = visibleEntries.indexOf(entry);
+  const neighbor = visibleEntries[index + 1] ?? visibleEntries[index - 1];
   entry.remove();
-  emptyWatchlist.hidden = watchlist.children.length > 0;
+  updateWatchlistResults();
   if (restoreFocus) (neighbor?.querySelector(".mark-watched") ?? watchlistTitleInput).focus();
 }
 
@@ -270,7 +287,7 @@ function showWatchlist(watchlistFilms, watchedCatalogIds) {
   });
   for (const entry of existing.values()) removeWatchlistEntry(entry);
   sortFilmList(watchlist, watchlistSort.value);
-  emptyWatchlist.hidden = watchlist.children.length > 0;
+  updateWatchlistResults();
 }
 
 function setupRating(ratingForm) {
@@ -624,7 +641,7 @@ watchlistForm.addEventListener("submit", (event) => {
 
   watchlist.prepend(createWatchlistEntry(film, --newestOrder));
   sortFilmList(watchlist, watchlistSort.value);
-  emptyWatchlist.hidden = true;
+  updateWatchlistResults();
   watchlistForm.reset();
   watchlistTitleInput.focus();
 });

@@ -300,6 +300,7 @@ button:hover {
   margin-top: 1.75rem;
 }
 
+.search-field,
 .sort-field {
   max-width: 18rem;
   margin-top: 0.75rem;

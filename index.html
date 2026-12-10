@@ -97,6 +97,10 @@
         </form>
       </section>
       <div class="collection">
+        <div class="field search-field">
+          <label for="watchlist-search">Поиск по названию</label>
+          <input id="watchlist-search" type="search" autocomplete="off" aria-controls="watchlist">
+        </div>
         <div class="field sort-field">
           <label for="watchlist-sort">Сортировка</label>
           <select id="watchlist-sort" aria-controls="watchlist">
@@ -107,7 +111,7 @@
             <option value="rating-desc">Сначала высокая оценка</option>
           </select>
         </div>
-        <p id="empty-watchlist" class="empty-list" hidden>В списке пока нет фильмов.</p>
+        <p id="empty-watchlist" class="empty-list" role="status" hidden>В списке пока нет фильмов.</p>
         <ol id="watchlist" class="film-list" role="list"></ol>
       </div>
     </div>
