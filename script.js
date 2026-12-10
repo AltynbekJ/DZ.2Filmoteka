@@ -183,6 +183,9 @@ function saveViewPreferences() {
       showWatchlist: !watchlistView.hidden,
       watchedSort: watchedSort.value,
       watchlistSort: watchlistSort.value,
+      watchlistGenre: watchlistGenreFilter.value,
+      watchlistRating: watchlistRatingFilter.value,
+      watchlistSource: watchlistSourceFilter.value,
     }));
   } catch {
     // The current view still works when preferences cannot be saved.
@@ -196,11 +199,15 @@ function restoreViewPreferences() {
     for (const [select, value] of [
       [watchedSort, preferences.watchedSort],
       [watchlistSort, preferences.watchlistSort],
+      [watchlistGenreFilter, preferences.watchlistGenre],
+      [watchlistRatingFilter, preferences.watchlistRating],
+      [watchlistSourceFilter, preferences.watchlistSource],
     ]) {
       if (Array.from(select.options).some((option) => option.value === value)) {
         select.value = value;
       }
     }
+    showSelectedGenre(watchlistGenreFilter);
   } catch {
     // Leave the page defaults in place if preferences cannot be read.
   }
@@ -280,13 +287,17 @@ function applyWatchlistFilters() {
 watchlistSearch.addEventListener("input", applyWatchlistFilters);
 watchlistGenreFilter.addEventListener("change", () => showSelectedGenre(watchlistGenreFilter));
 for (const filter of watchlistFilters) {
-  filter.addEventListener("change", applyWatchlistFilters);
+  filter.addEventListener("change", () => {
+    applyWatchlistFilters();
+    saveViewPreferences();
+  });
 }
 document.querySelector("#reset-watchlist-filters").addEventListener("click", () => {
   watchlistSearch.value = "";
   for (const filter of watchlistFilters) filter.value = "";
   showSelectedGenre(watchlistGenreFilter);
   applyWatchlistFilters();
+  saveViewPreferences();
 });
 
 function removeWatchlistEntry(entry, restoreFocus = entry.contains(document.activeElement)) {
@@ -827,12 +838,15 @@ form.addEventListener("submit", (event) => {
   titleInput.focus();
 });
 
-restoreViewPreferences();
-
 try {
-  showLibrary(readLibrary());
+  const library = readLibrary();
+  showGenreOptions(library.customGenres);
+  restoreViewPreferences();
+  showFilms(library.films);
+  showWatchlist(library.watchlistFilms, library.watchedCatalogIds);
 } catch {
   showGenreOptions([]);
+  restoreViewPreferences();
   emptyList.hidden = true;
   formError.textContent = "Не удалось загрузить список фильмов.";
   showWatchlist([], []);
