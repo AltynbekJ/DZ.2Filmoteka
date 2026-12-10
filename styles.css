@@ -181,6 +181,13 @@ textarea {
   resize: vertical;
 }
 
+.film-form-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .genre-control {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
@@ -298,18 +305,17 @@ button:hover {
 }
 
 .rating-stars {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(10, 44px);
   gap: 0.2rem;
   margin-block: 0.25rem 0.5rem;
   padding: 3px;
-  overflow-x: auto;
 }
 
 .rating-choice {
   position: relative;
   display: grid;
   place-items: center;
-  flex: 0 0 44px;
   width: 44px;
   height: 44px;
   border-radius: 0.5rem;
@@ -318,33 +324,14 @@ button:hover {
   line-height: 1;
 }
 
-.rating-modal h2 {
+.modal h2 {
   overflow-wrap: anywhere;
 }
 
-.rating-modal .rating-stars {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 44px));
-  overflow: visible;
-}
-
-#rating-dialog .rating-stars {
-  grid-template-columns: repeat(10, 44px);
-}
-
 @media (max-width: 34rem) {
-  #rating-dialog .rating-stars {
+  .rating-stars {
     grid-template-columns: repeat(5, 44px);
   }
-}
-
-.rating-modal .rating-choice {
-  container-type: inline-size;
-  width: 100%;
-}
-
-.rating-modal .rating-choice span {
-  font-size: calc(100cqi * var(--star-scale));
 }
 
 .rating-choice span {
@@ -481,10 +468,27 @@ button:hover {
   color: var(--accent-ink);
 }
 
-.film-rating[role="img"] {
+.rating-trigger {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border-color: var(--accent-ink);
+  font-size: 0.9rem;
+}
+
+.rating-trigger:hover {
+  background: #ffe1ce;
+}
+
+.film-rating-value {
+  min-width: 1.4rem;
+  padding-inline: 0.2rem;
+  border-radius: 0.25rem;
+  background: var(--ink);
+  color: hsl(var(--rating-hue) 100% 60%);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .film-rating-stars {
@@ -492,6 +496,18 @@ button:hover {
   -webkit-text-stroke: 0.6px var(--star-outline);
   letter-spacing: 0.06em;
   white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  .film-form-controls .genre-selection {
+    padding-inline: 0.55rem 1.65rem;
+  }
+
+  .film-form-controls .film-rating-stars {
+    inline-size: 5em;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 }
 
 .film-details {

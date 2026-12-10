@@ -31,22 +31,20 @@
 
           <div class="field">
             <label for="category">Жанр</label>
-            <div class="genre-control">
-              <div class="genre-picker">
-                <select id="category" name="category" data-genre-field required data-required-message="Выберите жанр.">
-                  <option value="" disabled selected>Выберите жанр</option>
-                </select>
-                <span class="genre-selection" aria-hidden="true"></span>
+            <div class="film-form-controls">
+              <div class="genre-control">
+                <div class="genre-picker">
+                  <select id="category" name="category" data-genre-field required data-required-message="Выберите жанр.">
+                    <option value="" disabled selected>Выберите жанр</option>
+                  </select>
+                  <span class="genre-selection" aria-hidden="true"></span>
+                </div>
+                <button id="add-genre" class="button-secondary genre-add" type="button" data-genre-target="category" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
               </div>
-              <button id="add-genre" class="button-secondary genre-add" type="button" data-genre-target="category" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
+              <input name="rating" type="hidden">
+              <button class="film-rating rating-trigger" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Оценка</button>
             </div>
           </div>
-
-          <fieldset class="rating-field">
-            <legend>Оценка</legend>
-            <div id="rating-stars" class="rating-stars"></div>
-            <button id="clear-rating" class="button-secondary clear-rating" type="button">Сбросить оценку</button>
-          </fieldset>
 
           <div class="field">
             <label for="comment">Комментарий</label>
@@ -205,14 +203,11 @@
       </form>
     </dialog>
 
-    <dialog id="watch-dialog" class="panel modal rating-modal" aria-labelledby="watch-film-title">
+    <dialog id="watch-dialog" class="panel modal" aria-labelledby="watch-film-title">
       <h2 id="watch-film-title" tabindex="-1" autofocus></h2>
       <form id="watch-form">
-        <fieldset class="rating-field">
-          <legend>Оценка</legend>
-          <div class="rating-stars"></div>
-          <button class="button-secondary clear-rating" type="button">Сбросить оценку</button>
-        </fieldset>
+        <input name="rating" type="hidden">
+        <button class="film-rating rating-trigger" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Оценка</button>
         <div class="field">
           <label for="watch-comment">Комментарий</label>
           <textarea id="watch-comment" name="comment" rows="3"></textarea>
@@ -225,13 +220,12 @@
       </form>
     </dialog>
 
-    <dialog id="rating-dialog" class="panel modal rating-modal" aria-labelledby="rating-film-title">
+    <dialog id="rating-dialog" class="panel modal" aria-labelledby="rating-film-title">
       <h2 id="rating-film-title" tabindex="-1" autofocus></h2>
       <form id="rating-form">
         <fieldset class="rating-field">
           <legend>Оценка</legend>
           <div class="rating-stars"></div>
-          <button class="button-secondary clear-rating" type="button">Сбросить оценку</button>
         </fieldset>
         <div class="film-actions">
           <button type="submit">Сохранить</button>
@@ -261,10 +255,13 @@
           <h3 class="film-title"></h3>
           <button class="delete-film button-secondary film-remove" type="button" title="Удалить фильм"><span aria-hidden="true">×</span></button>
         </div>
-        <p class="film-details"><span class="film-category"></span><span class="film-rating"></span><time class="film-date"></time></p>
+        <p class="film-details">
+          <span class="film-category"></span>
+          <button class="film-rating rating-trigger edit-rating" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Не оценено</button>
+          <time class="film-date"></time>
+        </p>
         <p class="film-comment"></p>
         <div class="film-actions">
-          <button class="edit-rating button-secondary" type="button" aria-haspopup="dialog">Изменить оценку</button>
           <button class="edit-comment button-secondary" type="button">Изменить комментарий</button>
         </div>
         <form class="comment-editor" hidden>
