@@ -8,6 +8,10 @@ const watchedView = document.querySelector("#watched-view");
 const watchlistView = document.querySelector("#watchlist-view");
 const watchlist = document.querySelector("#watchlist");
 const watchlistSearch = document.querySelector("#watchlist-search");
+const watchlistGenreFilter = document.querySelector("#watchlist-genre-filter");
+const watchlistRatingFilter = document.querySelector("#watchlist-rating-filter");
+const watchlistSourceFilter = document.querySelector("#watchlist-source-filter");
+const watchlistFilters = [watchlistGenreFilter, watchlistRatingFilter, watchlistSourceFilter];
 const watchlistSort = document.querySelector("#watchlist-sort");
 const watchlistForm = document.querySelector("#watchlist-form");
 const watchlistTitleInput = document.querySelector("#watchlist-title");
@@ -148,6 +152,11 @@ function showGenreOptions(customGenres) {
     select.value = selected;
     showSelectedGenre(select);
   }
+  const selectedGenre = watchlistGenreFilter.value;
+  const filterOptions = names.sort(alphabet.compare).map((name) => new Option(genreLabel(name), nameKey(name)));
+  watchlistGenreFilter.replaceChildren(watchlistGenreFilter.options[0], ...filterOptions);
+  watchlistGenreFilter.value = genreEmojis.has(selectedGenre) ? selectedGenre : "";
+  showSelectedGenre(watchlistGenreFilter);
 }
 
 function setActiveView(showWatchlist) {
@@ -197,17 +206,35 @@ function entriesByFilmId(list) {
 
 function updateWatchlistResults() {
   const query = nameKey(watchlistSearch.value);
+  const genre = watchlistGenreFilter.value;
+  const minimumRating = Number(watchlistRatingFilter.value);
+  const source = watchlistSourceFilter.value;
   let hasResults = false;
   for (const entry of watchlist.children) {
-    const { film } = filmEntries.get(entry);
-    entry.hidden = !nameKey(film.title).includes(query);
+    const { film, fromCatalog } = filmEntries.get(entry);
+    const matchesGenre = !genre || nameKey(film.genre) === genre;
+    const matchesRating = !minimumRating || (fromCatalog && film.rating >= minimumRating);
+    const matchesSource = !source || source === (fromCatalog ? "catalog" : "personal");
+    entry.hidden = !(matchesGenre && matchesRating && matchesSource && nameKey(film.title).includes(query));
     if (!entry.hidden) hasResults = true;
   }
-  emptyWatchlist.textContent = query ? "Фильмы не найдены" : "В списке пока нет фильмов.";
+  emptyWatchlist.textContent = (query || genre || minimumRating || source)
+    ? "Фильмы не найдены"
+    : "В списке пока нет фильмов.";
   emptyWatchlist.hidden = hasResults;
 }
 
 watchlistSearch.addEventListener("input", updateWatchlistResults);
+watchlistGenreFilter.addEventListener("change", () => showSelectedGenre(watchlistGenreFilter));
+for (const filter of watchlistFilters) {
+  filter.addEventListener("change", updateWatchlistResults);
+}
+document.querySelector("#reset-watchlist-filters").addEventListener("click", () => {
+  watchlistSearch.value = "";
+  for (const filter of watchlistFilters) filter.value = "";
+  showSelectedGenre(watchlistGenreFilter);
+  updateWatchlistResults();
+});
 
 function removeWatchlistEntry(entry, restoreFocus = entry.contains(document.activeElement)) {
   if (watchDialog.open && watchSelection.entry === entry) {
@@ -225,7 +252,7 @@ function removeWatchlistEntry(entry, restoreFocus = entry.contains(document.acti
 
 function createWatchlistEntry(film, order, fromCatalog = false) {
   const entry = watchlistFilmTemplate.content.firstElementChild.cloneNode(true);
-  filmEntries.set(entry, { film, order });
+  filmEntries.set(entry, { film, order, fromCatalog });
   entry.querySelector(".film-title").textContent = film.title;
   entry.querySelector(".film-category").textContent = genreLabel(film.genre);
   const rating = entry.querySelector(".film-rating");
