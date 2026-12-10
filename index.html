@@ -46,10 +46,8 @@
             </div>
           </div>
 
-          <div class="field">
-            <label for="comment">Комментарий</label>
-            <textarea id="comment" name="comment" rows="3"></textarea>
-          </div>
+          <input name="comment" type="hidden">
+          <button class="button-secondary comment-trigger" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
 
           <button type="submit">Добавить</button>
           <p id="form-error" class="form-error" role="alert"></p>
@@ -207,10 +205,10 @@
       <h2 id="watch-film-title" tabindex="-1" autofocus></h2>
       <form id="watch-form">
         <input name="rating" type="hidden">
-        <button class="film-rating rating-trigger" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Оценка</button>
-        <div class="field">
-          <label for="watch-comment">Комментарий</label>
-          <textarea id="watch-comment" name="comment" rows="3"></textarea>
+        <input name="comment" type="hidden">
+        <div class="watch-review-controls">
+          <button class="film-rating rating-trigger" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Оценка</button>
+          <button class="button-secondary comment-trigger" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
         </div>
         <div class="film-actions">
           <button type="submit">Сохранить</button>
@@ -232,6 +230,18 @@
           <button id="cancel-rating" class="button-secondary" type="button">Отмена</button>
         </div>
         <p id="rating-error" class="form-error" role="alert"></p>
+      </form>
+    </dialog>
+
+    <dialog id="comment-dialog" class="panel modal" aria-labelledby="comment-heading">
+      <h2 id="comment-heading"><label for="comment-text">Комментарий</label></h2>
+      <form id="comment-form">
+        <textarea id="comment-text" name="comment" rows="4" autofocus></textarea>
+        <div class="film-actions">
+          <button type="submit">Сохранить</button>
+          <button id="cancel-comment" class="button-secondary" type="button">Отмена</button>
+        </div>
+        <p id="comment-error" class="form-error" role="alert"></p>
       </form>
     </dialog>
 
@@ -258,22 +268,9 @@
         <p class="film-details">
           <span class="film-category"></span>
           <button class="film-rating rating-trigger edit-rating" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Не оценено</button>
+          <button class="button-secondary comment-trigger edit-comment" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
           <time class="film-date"></time>
         </p>
-        <p class="film-comment"></p>
-        <div class="film-actions">
-          <button class="edit-comment button-secondary" type="button">Изменить комментарий</button>
-        </div>
-        <form class="comment-editor" hidden>
-          <label class="field">
-            Комментарий
-            <textarea name="comment" rows="3"></textarea>
-          </label>
-          <div class="film-actions">
-            <button type="submit">Сохранить</button>
-            <button class="cancel-edit button-secondary" type="button">Отмена</button>
-          </div>
-        </form>
         <p class="form-error film-error" role="alert"></p>
       </li>
     </template>
