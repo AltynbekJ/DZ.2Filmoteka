@@ -9,14 +9,15 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main>
-    <header class="page-header">
+  <header class="page-header">
+    <div class="header-content">
       <p class="site-name">Фильмотека</p>
       <button id="view-switch" class="button-secondary" type="button" aria-controls="watched-view watchlist-view">
         Хочу посмотреть
       </button>
-    </header>
-
+    </div>
+  </header>
+  <main>
     <h1 id="view-heading" class="view-heading" aria-live="polite">Просмотренные</h1>
 
     <div id="watched-view">
@@ -30,13 +31,15 @@
 
           <div class="field">
             <label for="category">Жанр</label>
-            <div class="genre-picker">
-              <select id="category" name="category" data-genre-field required data-required-message="Выберите жанр.">
-                <option value="" disabled selected>Выберите жанр</option>
-              </select>
-              <span class="genre-selection" aria-hidden="true"></span>
+            <div class="genre-control">
+              <div class="genre-picker">
+                <select id="category" name="category" data-genre-field required data-required-message="Выберите жанр.">
+                  <option value="" disabled selected>Выберите жанр</option>
+                </select>
+                <span class="genre-selection" aria-hidden="true"></span>
+              </div>
+              <button id="add-genre" class="button-secondary genre-add" type="button" data-genre-target="category" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
             </div>
-            <button id="add-genre" class="button-secondary" type="button" data-genre-target="category" aria-haspopup="dialog">Добавить жанр</button>
           </div>
 
           <fieldset class="rating-field">
@@ -84,13 +87,15 @@
           </div>
           <div class="field">
             <label for="watchlist-genre">Жанр</label>
-            <div class="genre-picker">
-              <select id="watchlist-genre" name="genre" data-genre-field required data-required-message="Выберите жанр.">
-                <option value="" disabled selected>Выберите жанр</option>
-              </select>
-              <span class="genre-selection" aria-hidden="true"></span>
+            <div class="genre-control">
+              <div class="genre-picker">
+                <select id="watchlist-genre" name="genre" data-genre-field required data-required-message="Выберите жанр.">
+                  <option value="" disabled selected>Выберите жанр</option>
+                </select>
+                <span class="genre-selection" aria-hidden="true"></span>
+              </div>
+              <button class="button-secondary genre-add" type="button" data-genre-target="watchlist-genre" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
             </div>
-            <button class="button-secondary" type="button" data-genre-target="watchlist-genre" aria-haspopup="dialog">Добавить жанр</button>
           </div>
           <button type="submit">Добавить</button>
           <p id="watchlist-error" class="form-error" role="alert"></p>

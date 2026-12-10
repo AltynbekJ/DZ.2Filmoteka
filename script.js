@@ -663,6 +663,7 @@ for (const button of document.querySelectorAll("[data-genre-target]")) {
     activeGenreSelect = document.getElementById(button.dataset.genreTarget);
     genreForm.reset();
     genreError.textContent = "";
+    button.focus();
     genreDialog.showModal();
   });
 }
@@ -704,7 +705,6 @@ genreForm.addEventListener("submit", (event) => {
   activeGenreSelect.setCustomValidity("");
   showSelectedGenre(activeGenreSelect);
   genreDialog.close();
-  activeGenreSelect.focus();
 });
 
 watchlistForm.addEventListener("submit", (event) => {
