@@ -343,7 +343,6 @@ function createWatchlistEntry(film, order, fromCatalog = false) {
   button.addEventListener("click", () => openWatchDialog(entry));
 
   if (!fromCatalog) {
-    entry.classList.add("personal-watchlist-film");
     const removeButton = entry.querySelector(".remove-watchlist");
     const error = entry.querySelector(".film-error");
     removeButton.hidden = false;
@@ -477,11 +476,13 @@ function showFilmRating(element, score) {
     element.removeAttribute("role");
     element.removeAttribute("aria-label");
   } else {
-    element.textContent = "★".repeat(score) + "☆".repeat(maxRating - score);
     const value = document.createElement("span");
     value.className = "film-rating-value";
     value.textContent = score;
-    element.append(value);
+    const stars = document.createElement("span");
+    stars.className = "film-rating-stars";
+    stars.textContent = "★".repeat(score) + "☆".repeat(maxRating - score);
+    element.replaceChildren(value, stars);
     element.setAttribute("role", "img");
     element.setAttribute("aria-label", `Оценка ${score} из ${maxRating}`);
   }
@@ -523,6 +524,7 @@ function createFilmEntry(film, order) {
   const editRatingButton = entry.querySelector(".edit-rating");
   const editButton = entry.querySelector(".edit-comment");
   const deleteButton = entry.querySelector(".delete-film");
+  deleteButton.setAttribute("aria-label", `Удалить фильм «${film.title}»`);
   const editor = entry.querySelector(".comment-editor");
   const commentInput = editor.elements.comment;
   const error = entry.querySelector(".film-error");

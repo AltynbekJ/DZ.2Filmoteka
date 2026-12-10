@@ -264,8 +264,7 @@ button:hover {
   font-size: calc(100cqi * var(--star-scale));
 }
 
-.rating-choice span,
-.film-rating[role="img"] {
+.rating-choice span {
   color: var(--star-color);
   -webkit-text-stroke: 1px var(--star-outline);
 }
@@ -345,46 +344,67 @@ button:hover {
 .film-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-}
-
-.watchlist-film .film-heading {
-  align-items: center;
-}
-
-.personal-watchlist-film .film-heading {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.personal-watchlist-film .watchlist-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 0.5rem;
 }
 
-.personal-watchlist-film .watchlist-actions button {
-  justify-self: stretch;
-  min-width: 0;
+.film-heading .film-title {
+  grid-column: 1;
+}
+
+.film-remove {
+  width: 44px;
+  padding: 0;
+  border-color: transparent;
+  color: #4d5e54;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.watchlist-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.watchlist-summary .film-details {
+  flex: 1 1 10rem;
+  margin: 0;
+}
+
+.watchlist-summary .mark-watched {
+  margin-inline-start: auto;
 }
 
 .film-title {
   font-size: 1.15rem;
 }
 
+.film-category,
 .film-rating {
+  max-width: 100%;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.5rem;
+  background: #eef4ed;
   color: #24583f;
   font-weight: 650;
 }
 
 .film-rating[role="img"] {
-  white-space: nowrap;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  background: #fff8e3;
 }
 
-.film-rating-value {
-  margin-inline-start: 0.4rem;
-  color: #24583f;
-  -webkit-text-stroke: 0;
+.film-rating-stars {
+  color: var(--star-color);
+  -webkit-text-stroke: 0.6px var(--star-outline);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
 .film-details {
@@ -409,18 +429,10 @@ button:hover {
   margin-top: 0.75rem;
 }
 
-.film > .film-actions {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .film-actions button {
   justify-self: stretch;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.film > .film-actions .delete-film {
-  grid-column: 3;
 }
 
 @media (max-width: 30rem) {

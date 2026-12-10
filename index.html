@@ -240,12 +240,12 @@
       <li class="film watchlist-film">
         <div class="film-heading">
           <h2 class="film-title"></h2>
-          <div class="watchlist-actions">
-            <button class="mark-watched button-secondary" type="button" aria-haspopup="dialog">Просмотрел</button>
-            <button class="remove-watchlist button-secondary" type="button" hidden>Убрать из планов</button>
-          </div>
+          <button class="remove-watchlist button-secondary film-remove" type="button" title="Убрать из планов" hidden><span aria-hidden="true">×</span></button>
         </div>
-        <p class="film-details"><span class="film-category"></span><span class="film-rating"></span></p>
+        <div class="watchlist-summary">
+          <p class="film-details"><span class="film-category"></span><span class="film-rating"></span></p>
+          <button class="mark-watched button-secondary" type="button" aria-haspopup="dialog">Просмотрел</button>
+        </div>
         <p class="form-error film-error" role="alert"></p>
       </li>
     </template>
@@ -254,14 +254,13 @@
       <li class="film">
         <div class="film-heading">
           <h3 class="film-title"></h3>
-          <span class="film-rating"></span>
+          <button class="delete-film button-secondary film-remove" type="button" title="Удалить фильм"><span aria-hidden="true">×</span></button>
         </div>
-        <p class="film-details"><span class="film-category"></span><time class="film-date"></time></p>
+        <p class="film-details"><span class="film-category"></span><span class="film-rating"></span><time class="film-date"></time></p>
         <p class="film-comment"></p>
         <div class="film-actions">
           <button class="edit-rating button-secondary" type="button" aria-haspopup="dialog">Изменить оценку</button>
           <button class="edit-comment button-secondary" type="button">Изменить комментарий</button>
-          <button class="delete-film button-secondary" type="button">Удалить</button>
         </div>
         <form class="comment-editor" hidden>
           <label class="field">
