@@ -56,19 +56,46 @@
 
       <section class="collection" aria-labelledby="list-heading">
         <h2 id="list-heading">Мои фильмы</h2>
-        <div class="field sort-field">
-          <label for="watched-sort">Сортировка</label>
-          <select id="watched-sort" aria-controls="film-list">
-            <option value="default">По умолчанию</option>
-            <option value="title">По названию А–Я</option>
-            <option value="genre">По жанру А–Я</option>
-            <option value="rating-asc">Сначала низкая оценка</option>
-            <option value="rating-desc">Сначала высокая оценка</option>
-            <option value="date-desc">Сначала новые по дате</option>
-            <option value="date-asc">Сначала старые по дате</option>
-          </select>
+        <div class="collection-tools">
+          <div class="field sort-control">
+            <label for="watched-sort">Сортировка</label>
+            <select id="watched-sort" aria-controls="film-list">
+              <option value="default">По умолчанию</option>
+              <option value="title">По названию А–Я</option>
+              <option value="genre">По жанру А–Я</option>
+              <option value="rating-asc">Сначала низкая оценка</option>
+              <option value="rating-desc">Сначала высокая оценка</option>
+              <option value="date-desc">Сначала новые по дате</option>
+              <option value="date-asc">Сначала старые по дате</option>
+            </select>
+          </div>
+          <button id="watched-search-toggle" class="button-secondary search-toggle" type="button" aria-expanded="false" aria-controls="watched-search-panel">Поиск</button>
         </div>
-        <p id="empty-list" class="empty-list">Фильмов пока нет.</p>
+        <div id="watched-search-panel" class="panel search-panel" hidden>
+          <div class="field">
+            <label for="watched-search">Поиск по названию</label>
+            <input id="watched-search" type="search" autocomplete="off" aria-controls="film-list">
+          </div>
+          <div class="search-filters">
+            <div class="field">
+              <label for="watched-genre-filter">Жанр</label>
+              <div class="genre-picker">
+                <select id="watched-genre-filter" aria-controls="film-list">
+                  <option value="">Все жанры</option>
+                </select>
+                <span class="genre-selection" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="watched-rating-filter">Моя оценка</label>
+              <select id="watched-rating-filter" aria-controls="film-list">
+                <option value="">Любая оценка</option>
+              </select>
+            </div>
+            <button id="reset-watched-filters" class="button-secondary" type="button" aria-controls="film-list">Сбросить фильтры</button>
+          </div>
+        </div>
+        <p id="empty-list" class="empty-list" role="status">Фильмов пока нет.</p>
         <ol id="film-list" class="film-list" role="list"></ol>
       </section>
     </div>
@@ -98,56 +125,6 @@
         </form>
       </section>
       <div class="collection">
-        <div class="field search-field">
-          <label for="watchlist-search">Поиск по названию</label>
-          <input id="watchlist-search" type="search" autocomplete="off" aria-controls="watchlist">
-        </div>
-        <div class="watchlist-filters">
-          <div class="field">
-            <label for="watchlist-genre-filter">Жанр</label>
-            <div class="genre-picker">
-              <select id="watchlist-genre-filter" aria-controls="watchlist">
-                <option value="">Все жанры</option>
-              </select>
-              <span class="genre-selection" aria-hidden="true"></span>
-            </div>
-          </div>
-          <div class="field">
-            <label for="watchlist-rating-filter">Рейтинг Кинопоиска</label>
-            <select id="watchlist-rating-filter" aria-controls="watchlist">
-              <option value="">Любой рейтинг</option>
-              <option value="1">От 1</option>
-              <option value="2">От 2</option>
-              <option value="3">От 3</option>
-              <option value="4">От 4</option>
-              <option value="5">От 5</option>
-              <option value="6">От 6</option>
-              <option value="7">От 7</option>
-              <option value="8">От 8</option>
-              <option value="9">От 9</option>
-              <option value="10">От 10</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="watchlist-source-filter">Источник</label>
-            <select id="watchlist-source-filter" aria-controls="watchlist">
-              <option value="">Все фильмы</option>
-              <option value="personal">Свои фильмы</option>
-              <option value="catalog">Подборка Кинопоиска</option>
-            </select>
-          </div>
-          <button id="reset-watchlist-filters" class="button-secondary" type="button" aria-controls="watchlist">Сбросить фильтры</button>
-        </div>
-        <div class="field sort-field">
-          <label for="watchlist-sort">Сортировка</label>
-          <select id="watchlist-sort" aria-controls="watchlist">
-            <option value="default">По умолчанию</option>
-            <option value="title">По названию А–Я</option>
-            <option value="genre">По жанру А–Я</option>
-            <option value="rating-asc">Сначала низкая оценка</option>
-            <option value="rating-desc">Сначала высокая оценка</option>
-          </select>
-        </div>
         <button id="pick-watchlist-film" class="watchlist-pick" type="button" aria-controls="watchlist-recommendation" disabled>Подобрать фильм</button>
         <section id="watchlist-recommendation" class="film watchlist-recommendation" aria-labelledby="recommendation-title" hidden>
           <h2 id="recommendation-title" class="film-title" tabindex="-1"></h2>
@@ -160,6 +137,51 @@
             </div>
           </div>
         </section>
+        <div class="collection-tools">
+          <div class="field sort-control">
+            <label for="watchlist-sort">Сортировка</label>
+            <select id="watchlist-sort" aria-controls="watchlist">
+              <option value="default">По умолчанию</option>
+              <option value="title">По названию А–Я</option>
+              <option value="genre">По жанру А–Я</option>
+              <option value="rating-asc">Сначала низкая оценка</option>
+              <option value="rating-desc">Сначала высокая оценка</option>
+            </select>
+          </div>
+          <button id="watchlist-search-toggle" class="button-secondary search-toggle" type="button" aria-expanded="false" aria-controls="watchlist-search-panel">Поиск</button>
+        </div>
+        <div id="watchlist-search-panel" class="panel search-panel" hidden>
+          <div class="field">
+            <label for="watchlist-search">Поиск по названию</label>
+            <input id="watchlist-search" type="search" autocomplete="off" aria-controls="watchlist">
+          </div>
+          <div class="search-filters">
+            <div class="field">
+              <label for="watchlist-genre-filter">Жанр</label>
+              <div class="genre-picker">
+                <select id="watchlist-genre-filter" aria-controls="watchlist">
+                  <option value="">Все жанры</option>
+                </select>
+                <span class="genre-selection" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="watchlist-rating-filter">Рейтинг Кинопоиска</label>
+              <select id="watchlist-rating-filter" aria-controls="watchlist">
+                <option value="">Любой рейтинг</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="watchlist-source-filter">Источник</label>
+              <select id="watchlist-source-filter" aria-controls="watchlist">
+                <option value="">Все фильмы</option>
+                <option value="personal">Свои фильмы</option>
+                <option value="catalog">Подборка Кинопоиска</option>
+              </select>
+            </div>
+            <button id="reset-watchlist-filters" class="button-secondary" type="button" aria-controls="watchlist">Сбросить фильтры</button>
+          </div>
+        </div>
         <p id="empty-watchlist" class="empty-list" role="status" hidden>В списке пока нет фильмов.</p>
         <ol id="watchlist" class="film-list" role="list"></ol>
       </div>
