@@ -377,7 +377,8 @@ button:hover {
   color: var(--muted);
 }
 
-.collection {
+.collection,
+.feedback {
   margin-top: 1.75rem;
 }
 

@@ -1,5 +1,15 @@
 "use strict";
 
+const feedbackForm = document.getElementById("feedback-form");
+const feedbackStatus = document.getElementById("feedback-status");
+
+// Очищает поля обратной связи и показывает подтверждение.
+feedbackForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  feedbackForm.reset();
+  feedbackStatus.textContent = "Спасибо, сообщение получено";
+});
+
 const storageKey = "filmoteka.films";
 const viewPreferencesKey = "filmoteka.viewPreferences";
 const viewSwitch = document.querySelector("#view-switch");

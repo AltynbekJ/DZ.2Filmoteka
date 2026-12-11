@@ -315,6 +315,29 @@
         <span aria-hidden="true">☆</span>
       </label>
     </template>
+    <section class="panel feedback" aria-labelledby="feedback-heading">
+      <h2 id="feedback-heading">Обратная связь</h2>
+      <form id="feedback-form" novalidate>
+        <div class="field">
+          <label for="feedback-name">Имя</label>
+          <input id="feedback-name" type="text" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="feedback-email">E-mail</label>
+          <input id="feedback-email" type="email" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="feedback-phone">Номер телефона</label>
+          <input id="feedback-phone" type="tel" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="feedback-message">Сообщение</label>
+          <textarea id="feedback-message" rows="4"></textarea>
+        </div>
+        <button type="submit">Отправить</button>
+      </form>
+      <p id="feedback-status" class="form-status" role="status"></p>
+    </section>
   </main>
 </body>
 </html>
