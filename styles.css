@@ -390,8 +390,40 @@ button:hover {
 }
 
 .collection,
-.feedback {
+.feedback,
+.about {
   margin-top: 1.75rem;
+}
+
+.about p,
+.about ul,
+.about a,
+.about figure {
+  margin-top: 0.75rem;
+}
+
+.about a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--accent-ink);
+}
+
+.about figure {
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+
+.about img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+.about figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
 }
 
 .collection-tools {
