@@ -18,7 +18,7 @@ function validateFeedbackName() {
     feedbackNameError.textContent = "Введите имя";
   } else if (value.length > 100) {
     feedbackNameError.textContent = "Имя должно содержать не более 100 символов";
-  } else if (!/^[\p{L} \-–—]+$/u.test(value)) {
+  } else if (!/^[\p{L} \-–—]+$/u.test(value) || !/\p{L}/u.test(value)) {
     feedbackNameError.textContent = "Используйте только буквы, пробел, дефис или тире";
   } else {
     feedbackNameError.textContent = "";
@@ -75,8 +75,10 @@ function formatFeedbackPhone() {
   const cursor = feedbackPhone.selectionStart;
   const hasPrefix = value.startsWith("+7");
   const prefixLength = hasPrefix ? 2 : 0;
-  const digits = value.slice(prefixLength).replace(/\D/g, "").slice(0, 10);
-  const digitsBeforeCursor = value.slice(prefixLength, Math.max(prefixLength, cursor)).replace(/\D/g, "").length;
+  const remainder = value.slice(prefixLength);
+  const pastedPrefixLength = remainder.startsWith("+7") ? 2 : 0;
+  const digits = remainder.slice(pastedPrefixLength).replace(/\D/g, "").slice(0, 10);
+  const digitsBeforeCursor = value.slice(prefixLength + pastedPrefixLength, Math.max(prefixLength + pastedPrefixLength, cursor)).replace(/\D/g, "").length;
   let formatted = "+7";
   if (digits.length > 0) formatted += " (" + digits.slice(0, 3);
   if (digits.length >= 3) formatted += ")";
@@ -95,14 +97,28 @@ function formatFeedbackPhone() {
 
 feedbackName.addEventListener("input", () => recheckFeedbackField(feedbackNameError, validateFeedbackName));
 feedbackEmail.addEventListener("input", () => recheckFeedbackField(feedbackEmailError, validateFeedbackEmail));
-// Защищает постоянный код страны при редактировании номера.
+// Сохраняет код страны и удаляет цифры рядом с разделителями маски.
 feedbackPhone.addEventListener("beforeinput", (event) => {
-  if (feedbackPhone.selectionStart < 2 || (event.inputType === "deleteContentBackward" && feedbackPhone.selectionStart === 2)) {
-    if (event.inputType.startsWith("delete")) {
+  const start = feedbackPhone.selectionStart;
+  const end = feedbackPhone.selectionEnd;
+  if (event.inputType.startsWith("delete")) {
+    if (start < 2 && end > 2) {
       event.preventDefault();
-    } else {
-      feedbackPhone.setSelectionRange(2, Math.max(2, feedbackPhone.selectionEnd));
+      feedbackPhone.setRangeText("", 2, end, "start");
+      feedbackPhone.dispatchEvent(new Event("input", { bubbles: true }));
+    } else if (start < 2 || (event.inputType === "deleteContentBackward" && start === 2)) {
+      event.preventDefault();
+    } else if (start === end && event.inputType === "deleteContentBackward" && !/\d/.test(feedbackPhone.value[start - 1])) {
+      event.preventDefault();
+      let position = start - 1;
+      while (position >= 2 && !/\d/.test(feedbackPhone.value[position])) position -= 1;
+      if (position >= 2) {
+        feedbackPhone.setRangeText("", position, start, "start");
+        feedbackPhone.dispatchEvent(new Event("input", { bubbles: true }));
+      }
     }
+  } else if (start < 2) {
+    feedbackPhone.setSelectionRange(2, Math.max(2, end));
   }
 });
 // Применяет маску телефона и обновляет существующую ошибку.
@@ -111,6 +127,10 @@ feedbackPhone.addEventListener("input", () => {
   recheckFeedbackField(feedbackPhoneError, validateFeedbackPhone);
 });
 feedbackMessage.addEventListener("input", () => recheckFeedbackField(feedbackMessageError, validateFeedbackMessage));
+// Скрывает прежнее подтверждение при новом вводе.
+feedbackForm.addEventListener("input", () => {
+  feedbackStatus.textContent = "";
+});
 
 // Проверяет поля и подтверждает приём корректной формы.
 feedbackForm.addEventListener("submit", (event) => {
