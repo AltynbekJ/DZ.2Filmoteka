@@ -125,7 +125,7 @@
           <p id="watchlist-error" class="form-error" role="alert"></p>
         </form>
       </section>
-      <div class="collection">
+      <section class="collection" aria-label="Фильмы в планах">
         <button id="pick-watchlist-film" class="watchlist-pick" type="button" aria-controls="watchlist-recommendation" disabled>Подобрать фильм</button>
         <section id="watchlist-recommendation" class="film watchlist-recommendation" aria-labelledby="recommendation-title" hidden>
           <h2 id="recommendation-title" class="film-title" tabindex="-1"></h2>
@@ -183,9 +183,10 @@
             <button id="reset-watchlist-filters" class="button-secondary" type="button" aria-controls="watchlist">Сбросить фильтры</button>
           </div>
         </div>
+        <h2 class="visually-hidden">Фильмы в планах</h2>
         <p id="empty-watchlist" class="empty-list" role="status" hidden>В списке пока нет фильмов.</p>
         <ol id="watchlist" class="film-list" role="list"></ol>
-      </div>
+      </section>
     </div>
 
     <dialog id="genre-dialog" class="panel modal" aria-labelledby="genre-dialog-heading">
@@ -283,7 +284,7 @@
     <template id="watchlist-film-template">
       <li class="film watchlist-film">
         <div class="film-heading">
-          <h2 class="film-title"></h2>
+          <h3 class="film-title"></h3>
           <button class="remove-watchlist button-secondary film-remove" type="button" title="Убрать из планов" hidden><span aria-hidden="true">×</span></button>
         </div>
         <div class="watchlist-summary">
