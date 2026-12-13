@@ -69,9 +69,47 @@ function recheckFeedbackField(error, validate) {
   }
 }
 
+// Форматирует введённые цифры телефона и сохраняет положение курсора.
+function formatFeedbackPhone() {
+  const value = feedbackPhone.value;
+  const cursor = feedbackPhone.selectionStart;
+  const hasPrefix = value.startsWith("+7");
+  const prefixLength = hasPrefix ? 2 : 0;
+  const digits = value.slice(prefixLength).replace(/\D/g, "").slice(0, 10);
+  const digitsBeforeCursor = value.slice(prefixLength, Math.max(prefixLength, cursor)).replace(/\D/g, "").length;
+  let formatted = "+7";
+  if (digits.length > 0) formatted += " (" + digits.slice(0, 3);
+  if (digits.length >= 3) formatted += ")";
+  if (digits.length > 3) formatted += " " + digits.slice(3, 6);
+  if (digits.length > 6) formatted += " " + digits.slice(6, 8);
+  if (digits.length > 8) formatted += " " + digits.slice(8, 10);
+  feedbackPhone.value = formatted;
+  let position = 2;
+  let counted = 0;
+  while (position < formatted.length && counted < digitsBeforeCursor) {
+    if (/\d/.test(formatted[position])) counted += 1;
+    position += 1;
+  }
+  feedbackPhone.setSelectionRange(position, position);
+}
+
 feedbackName.addEventListener("input", () => recheckFeedbackField(feedbackNameError, validateFeedbackName));
 feedbackEmail.addEventListener("input", () => recheckFeedbackField(feedbackEmailError, validateFeedbackEmail));
-feedbackPhone.addEventListener("input", () => recheckFeedbackField(feedbackPhoneError, validateFeedbackPhone));
+// Защищает постоянный код страны при редактировании номера.
+feedbackPhone.addEventListener("beforeinput", (event) => {
+  if (feedbackPhone.selectionStart < 2 || (event.inputType === "deleteContentBackward" && feedbackPhone.selectionStart === 2)) {
+    if (event.inputType.startsWith("delete")) {
+      event.preventDefault();
+    } else {
+      feedbackPhone.setSelectionRange(2, Math.max(2, feedbackPhone.selectionEnd));
+    }
+  }
+});
+// Применяет маску телефона и обновляет существующую ошибку.
+feedbackPhone.addEventListener("input", () => {
+  formatFeedbackPhone();
+  recheckFeedbackField(feedbackPhoneError, validateFeedbackPhone);
+});
 feedbackMessage.addEventListener("input", () => recheckFeedbackField(feedbackMessageError, validateFeedbackMessage));
 
 // Проверяет поля и подтверждает приём корректной формы.
