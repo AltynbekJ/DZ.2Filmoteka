@@ -2,12 +2,98 @@
 
 const feedbackForm = document.getElementById("feedback-form");
 const feedbackStatus = document.getElementById("feedback-status");
+const feedbackName = document.getElementById("feedback-name");
+const feedbackEmail = document.getElementById("feedback-email");
+const feedbackPhone = document.getElementById("feedback-phone");
+const feedbackMessage = document.getElementById("feedback-message");
+const feedbackNameError = document.getElementById("feedback-name-error");
+const feedbackEmailError = document.getElementById("feedback-email-error");
+const feedbackPhoneError = document.getElementById("feedback-phone-error");
+const feedbackMessageError = document.getElementById("feedback-message-error");
 
-// Очищает поля обратной связи и показывает подтверждение.
+// Проверяет имя в форме обратной связи.
+function validateFeedbackName() {
+  const value = feedbackName.value.trim();
+  if (value === "") {
+    feedbackNameError.textContent = "Введите имя";
+  } else if (value.length > 100) {
+    feedbackNameError.textContent = "Имя должно содержать не более 100 символов";
+  } else if (!/^[\p{L} \-–—]+$/u.test(value)) {
+    feedbackNameError.textContent = "Используйте только буквы, пробел, дефис или тире";
+  } else {
+    feedbackNameError.textContent = "";
+  }
+  return feedbackNameError.textContent === "";
+}
+
+// Проверяет адрес электронной почты.
+function validateFeedbackEmail() {
+  const value = feedbackEmail.value.trim();
+  if (value === "") {
+    feedbackEmailError.textContent = "Введите E-mail";
+  } else if (value.length > 254) {
+    feedbackEmailError.textContent = "E-mail должен содержать не более 254 символов";
+  } else if (!/^[^\s@]+@[^\s@]+$/.test(value)) {
+    feedbackEmailError.textContent = "Введите корректный E-mail";
+  } else {
+    feedbackEmailError.textContent = "";
+  }
+  return feedbackEmailError.textContent === "";
+}
+
+// Проверяет номер телефона.
+function validateFeedbackPhone() {
+  const value = feedbackPhone.value.trim();
+  if (!/^\+7\s*\(\d{3}\)\s*\d{3}\s*\d{2}\s*\d{2}$/.test(value)) {
+    feedbackPhoneError.textContent = "Введите номер телефона полностью";
+  } else {
+    feedbackPhoneError.textContent = "";
+  }
+  return feedbackPhoneError.textContent === "";
+}
+
+// Проверяет длину сообщения.
+function validateFeedbackMessage() {
+  if (feedbackMessage.value.length > 300) {
+    feedbackMessageError.textContent = "Сообщение должно содержать не более 300 символов";
+  } else {
+    feedbackMessageError.textContent = "";
+  }
+  return feedbackMessageError.textContent === "";
+}
+
+// Повторно проверяет исправляемое поле, если под ним есть ошибка.
+function recheckFeedbackField(error, validate) {
+  if (error.textContent !== "") {
+    validate();
+  }
+}
+
+feedbackName.addEventListener("input", () => recheckFeedbackField(feedbackNameError, validateFeedbackName));
+feedbackEmail.addEventListener("input", () => recheckFeedbackField(feedbackEmailError, validateFeedbackEmail));
+feedbackPhone.addEventListener("input", () => recheckFeedbackField(feedbackPhoneError, validateFeedbackPhone));
+feedbackMessage.addEventListener("input", () => recheckFeedbackField(feedbackMessageError, validateFeedbackMessage));
+
+// Проверяет поля и подтверждает приём корректной формы.
 feedbackForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  feedbackForm.reset();
-  feedbackStatus.textContent = "Спасибо, сообщение получено";
+  const nameValid = validateFeedbackName();
+  const emailValid = validateFeedbackEmail();
+  const phoneValid = validateFeedbackPhone();
+  const messageValid = validateFeedbackMessage();
+  feedbackStatus.textContent = "";
+  if (!nameValid) {
+    feedbackName.focus();
+  } else if (!emailValid) {
+    feedbackEmail.focus();
+  } else if (!phoneValid) {
+    feedbackPhone.focus();
+  } else if (!messageValid) {
+    feedbackMessage.focus();
+  } else {
+    feedbackForm.reset();
+    feedbackStatus.textContent = "Спасибо, сообщение получено";
+  }
 });
 
 const storageKey = "filmoteka.films";
