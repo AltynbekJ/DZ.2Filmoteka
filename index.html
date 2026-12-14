@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
-    @theme {
+    @theme static {
       --color-primary: #ff6600;
       --color-on-primary: #1b100b;
       --color-surface: #fff8f5;
@@ -26,6 +26,23 @@
       --color-card-muted: #5d514b;
       --color-rating-surface: #ffede1;
       --color-rating-text: #823000;
+      --color-page: #f5f4f3;
+      --color-legacy-ink: #201e21;
+      --color-legacy-muted: #57545e;
+      --color-legacy-surface: #fff;
+      --color-legacy-surface-muted: #f3f1f2;
+      --color-legacy-line: #dedade;
+      --color-legacy-control-line: #827a84;
+      --color-legacy-accent: #ff6a28;
+      --color-legacy-accent-hover: #f55b1b;
+      --color-legacy-accent-soft: #fff0e6;
+      --color-legacy-accent-ink: #8a320e;
+      --color-focus: #bd450e;
+      --color-star: #e5ae00;
+      --color-star-outline: #806000;
+      --color-error: #9b281d;
+      --color-rating-hover: #ffe1ce;
+      --color-backdrop: rgb(32 29 35 / 58%);
       --font-sans: system-ui, sans-serif;
       --text-display: 3rem;
       --text-headline: 2rem;
@@ -48,7 +65,7 @@
   <header class="page-header bg-header text-on-header">
     <div class="header-content mx-auto flex max-w-[46rem] items-center justify-between gap-2 px-4 py-2">
       <p class="site-name flex items-center gap-2 text-[clamp(1rem,4vw,1.25rem)] font-extrabold [overflow-wrap:anywhere] before:h-[1.2em] before:w-1 before:shrink-0 before:rounded-small before:bg-primary before:content-['']">Фильмотека</p>
-      <button id="view-switch" class="button-secondary !rounded-full-md !border-header-outline !bg-header-control !text-on-header hover:!bg-header-hover focus-visible:!outline-primary" type="button" aria-controls="watched-view watchlist-view">
+      <button id="view-switch" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary !rounded-full-md !border-header-outline !bg-header-control !text-on-header hover:!bg-header-hover focus-visible:!outline-primary" type="button" aria-controls="watched-view watchlist-view">
         Хочу посмотреть
       </button>
     </div>
@@ -57,7 +74,7 @@
     <h1 id="view-heading" class="view-heading" aria-live="polite">Просмотренные</h1>
 
     <div id="watched-view">
-      <section class="panel" aria-labelledby="add-heading">
+      <section class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel" aria-labelledby="add-heading">
         <h2 id="add-heading">Добавить фильм</h2>
         <form id="film-form" class="grid gap-4 mt-4">
           <div class="field !gap-2">
@@ -75,17 +92,17 @@
                   </select>
                   <span class="genre-selection" aria-hidden="true"></span>
                 </div>
-                <button id="add-genre" class="button-secondary genre-add !rounded-medium !border-outline !bg-surface !text-on-surface hover:!bg-surface-hover" type="button" data-genre-target="category" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
+                <button id="add-genre" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary genre-add !rounded-medium !border-outline !bg-surface !text-on-surface hover:!bg-surface-hover" type="button" data-genre-target="category" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
               </div>
               <input name="rating" type="hidden">
-              <button class="film-rating rating-trigger !rounded-medium" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Оценка</button>
+              <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover film-rating rating-trigger !rounded-medium" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Оценка</button>
             </div>
           </div>
 
           <input name="comment" type="hidden">
-          <button class="button-secondary comment-trigger !rounded-medium" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary comment-trigger !rounded-medium" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
 
-          <button class="!rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Добавить</button>
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover !rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Добавить</button>
           <p id="form-error" class="form-error" role="alert"></p>
         </form>
         <p id="form-status" class="form-status" role="status"></p>
@@ -93,10 +110,10 @@
 
       <section class="collection" aria-labelledby="list-heading">
         <h2 id="list-heading">Мои фильмы</h2>
-        <div class="collection-tools">
-          <div class="field sort-control">
+        <div class="collection-tools mt-2 flex items-center justify-center gap-2">
+          <div class="field sort-control flex-[0_1_18rem] !gap-2 !rounded-large !border !border-card-outline !bg-card !px-4 !py-2">
             <label for="watched-sort">Сортировка</label>
-            <select id="watched-sort" aria-controls="film-list">
+            <select id="watched-sort" class="!rounded-medium !border-outline !bg-card" aria-controls="film-list">
               <option value="default">По умолчанию</option>
               <option value="title">По названию А–Я</option>
               <option value="genre">По жанру А–Я</option>
@@ -106,30 +123,30 @@
               <option value="date-asc">Сначала старые по дате</option>
             </select>
           </div>
-          <button id="watched-search-toggle" class="button-secondary search-toggle" type="button" aria-expanded="false" aria-controls="watched-search-panel">Поиск</button>
+          <button id="watched-search-toggle" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary search-toggle !rounded-full-md" type="button" aria-expanded="false" aria-controls="watched-search-panel">Поиск</button>
         </div>
-        <div id="watched-search-panel" class="panel search-panel" hidden>
-          <div class="field">
+        <div id="watched-search-panel" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel search-panel !mt-2 !rounded-large !border-card-outline !bg-surface !p-4 !shadow-level-1" hidden>
+          <div class="field !gap-2">
             <label for="watched-search">Поиск по названию</label>
-            <input id="watched-search" type="search" autocomplete="off" aria-controls="film-list">
+            <input id="watched-search" class="!rounded-medium !border-outline !bg-card" type="search" autocomplete="off" aria-controls="film-list">
           </div>
-          <div class="search-filters">
-            <div class="field">
+          <div class="search-filters mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-end gap-2">
+            <div class="field !gap-2">
               <label for="watched-genre-filter">Жанр</label>
               <div class="genre-picker">
-                <select id="watched-genre-filter" aria-controls="film-list">
+                <select id="watched-genre-filter" class="!rounded-medium !border-outline !bg-card" aria-controls="film-list">
                   <option value="">Все жанры</option>
                 </select>
                 <span class="genre-selection" aria-hidden="true"></span>
               </div>
             </div>
-            <div class="field">
+            <div class="field !gap-2">
               <label for="watched-rating-filter">Моя оценка</label>
-              <select id="watched-rating-filter" aria-controls="film-list">
+              <select id="watched-rating-filter" class="!rounded-medium !border-outline !bg-card" aria-controls="film-list">
                 <option value="">Любая оценка</option>
               </select>
             </div>
-            <button id="reset-watched-filters" class="button-secondary" type="button" aria-controls="film-list">Сбросить фильтры</button>
+            <button id="reset-watched-filters" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary !rounded-full-md !border-outline !bg-card !text-on-surface hover:!bg-surface-hover" type="button" aria-controls="film-list">Сбросить фильтры</button>
           </div>
         </div>
         <p id="empty-list" class="empty-list" role="status">Фильмов пока нет.</p>
@@ -138,7 +155,7 @@
     </div>
 
     <div id="watchlist-view" hidden>
-      <section class="panel" aria-labelledby="add-watchlist-heading">
+      <section class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel" aria-labelledby="add-watchlist-heading">
         <h2 id="add-watchlist-heading">Добавить фильм</h2>
         <form id="watchlist-form" class="grid gap-4 mt-4">
           <div class="field !gap-2">
@@ -154,30 +171,30 @@
                 </select>
                 <span class="genre-selection" aria-hidden="true"></span>
               </div>
-              <button class="button-secondary genre-add !rounded-medium !border-outline !bg-surface !text-on-surface hover:!bg-surface-hover" type="button" data-genre-target="watchlist-genre" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
+              <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary genre-add !rounded-medium !border-outline !bg-surface !text-on-surface hover:!bg-surface-hover" type="button" data-genre-target="watchlist-genre" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
             </div>
           </div>
-          <button class="!rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Добавить</button>
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover !rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Добавить</button>
           <p id="watchlist-error" class="form-error" role="alert"></p>
         </form>
       </section>
       <section class="collection" aria-label="Фильмы в планах">
-        <button id="pick-watchlist-film" class="watchlist-pick" type="button" aria-controls="watchlist-recommendation" disabled>Подобрать фильм</button>
+        <button id="pick-watchlist-film" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover watchlist-pick" type="button" aria-controls="watchlist-recommendation" disabled>Подобрать фильм</button>
         <section id="watchlist-recommendation" class="film watchlist-recommendation rounded-large border border-card-outline bg-card p-4 [overflow-wrap:anywhere]" aria-labelledby="recommendation-title" hidden>
           <h2 id="recommendation-title" class="film-title !text-title" tabindex="-1"></h2>
           <p class="film-details !mt-2 flex flex-wrap items-baseline gap-2 text-label text-card-muted"><span class="film-category !rounded-medium !bg-surface-container !text-on-surface"></span><span class="film-rating !rounded-medium !bg-rating-surface !text-rating-text"></span></p>
           <p id="recommendation-status" class="empty-list" role="status" hidden>Все варианты показаны</p>
           <div>
-            <div class="film-actions">
-              <button id="next-watchlist-film" class="button-secondary" type="button">Другой фильм</button>
-              <button id="watch-recommended-film" type="button" aria-haspopup="dialog">Просмотрел</button>
+            <div class="film-actions !gap-2">
+              <button id="next-watchlist-film" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary" type="button">Другой фильм</button>
+              <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover" id="watch-recommended-film" type="button" aria-haspopup="dialog">Просмотрел</button>
             </div>
           </div>
         </section>
-        <div class="collection-tools">
-          <div class="field sort-control">
+        <div class="collection-tools mt-2 flex items-center justify-center gap-2">
+          <div class="field sort-control flex-[0_1_18rem] !gap-2 !rounded-large !border !border-card-outline !bg-card !px-4 !py-2">
             <label for="watchlist-sort">Сортировка</label>
-            <select id="watchlist-sort" aria-controls="watchlist">
+            <select id="watchlist-sort" class="!rounded-medium !border-outline !bg-card" aria-controls="watchlist">
               <option value="default">По умолчанию</option>
               <option value="title">По названию А–Я</option>
               <option value="genre">По жанру А–Я</option>
@@ -185,38 +202,38 @@
               <option value="rating-desc">Сначала высокая оценка</option>
             </select>
           </div>
-          <button id="watchlist-search-toggle" class="button-secondary search-toggle" type="button" aria-expanded="false" aria-controls="watchlist-search-panel">Поиск</button>
+          <button id="watchlist-search-toggle" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary search-toggle !rounded-full-md" type="button" aria-expanded="false" aria-controls="watchlist-search-panel">Поиск</button>
         </div>
-        <div id="watchlist-search-panel" class="panel search-panel" hidden>
-          <div class="field">
+        <div id="watchlist-search-panel" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel search-panel !mt-2 !rounded-large !border-card-outline !bg-surface !p-4 !shadow-level-1" hidden>
+          <div class="field !gap-2">
             <label for="watchlist-search">Поиск по названию</label>
-            <input id="watchlist-search" type="search" autocomplete="off" aria-controls="watchlist">
+            <input id="watchlist-search" class="!rounded-medium !border-outline !bg-card" type="search" autocomplete="off" aria-controls="watchlist">
           </div>
-          <div class="search-filters">
-            <div class="field">
+          <div class="search-filters mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-end gap-2">
+            <div class="field !gap-2">
               <label for="watchlist-genre-filter">Жанр</label>
               <div class="genre-picker">
-                <select id="watchlist-genre-filter" aria-controls="watchlist">
+                <select id="watchlist-genre-filter" class="!rounded-medium !border-outline !bg-card" aria-controls="watchlist">
                   <option value="">Все жанры</option>
                 </select>
                 <span class="genre-selection" aria-hidden="true"></span>
               </div>
             </div>
-            <div class="field">
+            <div class="field !gap-2">
               <label for="watchlist-rating-filter">Рейтинг Кинопоиска</label>
-              <select id="watchlist-rating-filter" aria-controls="watchlist">
+              <select id="watchlist-rating-filter" class="!rounded-medium !border-outline !bg-card" aria-controls="watchlist">
                 <option value="">Любой рейтинг</option>
               </select>
             </div>
-            <div class="field">
+            <div class="field !gap-2">
               <label for="watchlist-source-filter">Источник</label>
-              <select id="watchlist-source-filter" aria-controls="watchlist">
+              <select id="watchlist-source-filter" class="!rounded-medium !border-outline !bg-card" aria-controls="watchlist">
                 <option value="">Все фильмы</option>
                 <option value="personal">Свои фильмы</option>
                 <option value="catalog">Подборка Кинопоиска</option>
               </select>
             </div>
-            <button id="reset-watchlist-filters" class="button-secondary" type="button" aria-controls="watchlist">Сбросить фильтры</button>
+            <button id="reset-watchlist-filters" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary !rounded-full-md !border-outline !bg-card !text-on-surface hover:!bg-surface-hover" type="button" aria-controls="watchlist">Сбросить фильтры</button>
           </div>
         </div>
         <h2 class="visually-hidden">Фильмы в планах</h2>
@@ -225,17 +242,17 @@
       </section>
     </div>
 
-    <dialog id="genre-dialog" class="panel modal" aria-labelledby="genre-dialog-heading">
+    <dialog id="genre-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="genre-dialog-heading">
       <h2 id="genre-dialog-heading">Добавить жанр</h2>
       <form id="genre-form">
-        <div class="genre-fields">
-          <div class="field">
+        <div class="genre-fields grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] gap-2">
+          <div class="field !gap-2">
             <label for="genre-name">Название жанра</label>
-            <input id="genre-name" name="genreName" type="text" required data-required-message="Введите название жанра." autofocus>
+            <input id="genre-name" class="!rounded-medium !border-outline !bg-card" name="genreName" type="text" required data-required-message="Введите название жанра." autofocus>
           </div>
-          <div class="field">
+          <div class="field !gap-2">
             <label for="genre-emoji">Смайлик</label>
-            <select id="genre-emoji" name="emoji" required data-required-message="Выберите смайлик.">
+            <select id="genre-emoji" class="!rounded-medium !border-outline !bg-card" name="emoji" required data-required-message="Выберите смайлик.">
               <option value="" disabled selected>Выберите</option>
               <option value="🎥">🎥 Камера</option>
               <option value="🎭">🎭 Маски</option>
@@ -253,65 +270,65 @@
             </select>
           </div>
         </div>
-        <div class="film-actions">
-          <button type="submit">Сохранить</button>
-          <button id="cancel-genre" class="button-secondary" type="button">Отмена</button>
+        <div class="film-actions !gap-2">
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover !rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Сохранить</button>
+          <button id="cancel-genre" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary" type="button">Отмена</button>
         </div>
         <p id="genre-error" class="form-error" role="alert"></p>
       </form>
     </dialog>
 
-    <dialog id="watch-dialog" class="panel modal" aria-labelledby="watch-film-title">
+    <dialog id="watch-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="watch-film-title">
       <h2 id="watch-film-title" tabindex="-1" autofocus></h2>
       <form id="watch-form">
         <input name="rating" type="hidden">
         <input name="comment" type="hidden">
         <div class="watch-review-controls">
-          <button class="film-rating rating-trigger" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Оценка</button>
-          <button class="button-secondary comment-trigger" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover film-rating rating-trigger" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Оценка</button>
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary comment-trigger" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
         </div>
-        <div class="film-actions">
-          <button type="submit">Сохранить</button>
-          <button id="cancel-watch" class="button-secondary" type="button">Отмена</button>
+        <div class="film-actions !gap-2">
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover !rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Сохранить</button>
+          <button id="cancel-watch" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary" type="button">Отмена</button>
         </div>
         <p id="watch-error" class="form-error" role="alert"></p>
       </form>
     </dialog>
 
-    <dialog id="rating-dialog" class="panel modal" aria-labelledby="rating-film-title">
+    <dialog id="rating-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="rating-film-title">
       <h2 id="rating-film-title" tabindex="-1" autofocus></h2>
       <form id="rating-form">
         <fieldset class="rating-field">
           <legend>Оценка</legend>
           <div class="rating-stars"></div>
         </fieldset>
-        <div class="film-actions">
-          <button type="submit">Сохранить</button>
-          <button id="cancel-rating" class="button-secondary" type="button">Отмена</button>
+        <div class="film-actions !gap-2">
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover !rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Сохранить</button>
+          <button id="cancel-rating" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary" type="button">Отмена</button>
         </div>
         <p id="rating-error" class="form-error" role="alert"></p>
       </form>
     </dialog>
 
-    <dialog id="comment-dialog" class="panel modal" aria-labelledby="comment-heading">
+    <dialog id="comment-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="comment-heading">
       <h2 id="comment-heading"><label for="comment-text">Комментарий</label></h2>
       <form id="comment-form">
-        <textarea id="comment-text" name="comment" rows="4" autofocus></textarea>
-        <div class="film-actions">
-          <button type="submit">Сохранить</button>
-          <button id="cancel-comment" class="button-secondary" type="button">Отмена</button>
+        <textarea id="comment-text" class="!rounded-medium !border-outline !bg-card" name="comment" rows="4" autofocus></textarea>
+        <div class="film-actions !gap-2">
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover !rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Сохранить</button>
+          <button id="cancel-comment" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary" type="button">Отмена</button>
         </div>
         <p id="comment-error" class="form-error" role="alert"></p>
       </form>
     </dialog>
 
-    <dialog id="delete-film-dialog" class="panel modal" aria-labelledby="delete-film-heading" aria-describedby="delete-film-name">
+    <dialog id="delete-film-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="delete-film-heading" aria-describedby="delete-film-name">
       <h2 id="delete-film-heading">Удалить фильм?</h2>
       <p id="delete-film-name"></p>
       <form id="delete-film-form">
-        <div class="film-actions">
-          <button type="submit">Удалить</button>
-          <button id="cancel-delete-film" class="button-secondary" type="button" autofocus>Отмена</button>
+        <div class="film-actions !gap-2">
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover !rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Удалить</button>
+          <button id="cancel-delete-film" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary" type="button" autofocus>Отмена</button>
         </div>
         <p id="delete-film-error" class="form-error" role="alert"></p>
       </form>
@@ -321,11 +338,11 @@
       <li class="film watchlist-film rounded-large border border-card-outline bg-card p-4 [overflow-wrap:anywhere]">
         <div class="film-heading grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
           <h3 class="film-title col-start-1 !text-title"></h3>
-          <button class="remove-watchlist button-secondary film-remove !w-11 !p-0 !border-transparent !text-card-muted !text-2xl !leading-none" type="button" title="Убрать из планов" hidden><span aria-hidden="true">×</span></button>
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover remove-watchlist button-secondary film-remove !w-11 !p-0 !border-transparent !text-card-muted !text-2xl !leading-none" type="button" title="Убрать из планов" hidden><span aria-hidden="true">×</span></button>
         </div>
         <div class="watchlist-summary mt-2 flex flex-wrap items-center justify-between gap-2">
           <p class="film-details !m-0 flex flex-[1_1_10rem] flex-wrap items-baseline gap-2 text-label text-card-muted"><span class="film-category !rounded-medium !bg-surface-container !text-on-surface"></span><span class="film-rating !rounded-medium !bg-rating-surface !text-rating-text"></span></p>
-          <button class="mark-watched button-secondary ms-auto" type="button" aria-haspopup="dialog">Просмотрел</button>
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover mark-watched button-secondary ms-auto" type="button" aria-haspopup="dialog">Просмотрел</button>
         </div>
         <p class="form-error film-error" role="alert"></p>
       </li>
@@ -335,12 +352,12 @@
       <li class="film rounded-large border border-card-outline bg-card p-4 [overflow-wrap:anywhere]">
         <div class="film-heading grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
           <h3 class="film-title col-start-1 !text-title"></h3>
-          <button class="delete-film button-secondary film-remove !w-11 !p-0 !border-transparent !text-card-muted !text-2xl !leading-none" type="button" title="Удалить фильм" aria-haspopup="dialog" aria-controls="delete-film-dialog"><span aria-hidden="true">×</span></button>
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover delete-film button-secondary film-remove !w-11 !p-0 !border-transparent !text-card-muted !text-2xl !leading-none" type="button" title="Удалить фильм" aria-haspopup="dialog" aria-controls="delete-film-dialog"><span aria-hidden="true">×</span></button>
         </div>
         <p class="film-details !mt-2 flex flex-wrap items-baseline gap-2 text-label text-card-muted">
           <span class="film-category !rounded-medium !bg-surface-container !text-on-surface"></span>
-          <button class="film-rating rating-trigger edit-rating !rounded-medium !bg-rating-surface !text-rating-text" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Не оценено</button>
-          <button class="button-secondary comment-trigger edit-comment" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover film-rating rating-trigger edit-rating !rounded-medium !bg-rating-surface !text-rating-text" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Не оценено</button>
+          <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary comment-trigger edit-comment" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
           <time class="film-date" datetime="2000-01-01"></time>
         </p>
       </li>
@@ -352,34 +369,34 @@
         <span aria-hidden="true">☆</span>
       </label>
     </template>
-    <section class="panel feedback" aria-labelledby="feedback-heading">
+    <section class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel feedback !mt-8 !rounded-large !border-card-outline !bg-surface !shadow-level-1" aria-labelledby="feedback-heading">
       <h2 id="feedback-heading">Обратная связь</h2>
       <form id="feedback-form" novalidate>
-        <div class="field">
+        <div class="field !gap-2">
           <label for="feedback-name">Имя</label>
-          <input id="feedback-name" type="text" autocomplete="name" aria-describedby="feedback-name-error">
+          <input id="feedback-name" class="!rounded-medium !border-outline !bg-card" type="text" autocomplete="name" aria-describedby="feedback-name-error">
           <p id="feedback-name-error" class="form-error" aria-live="polite"></p>
         </div>
-        <div class="field">
+        <div class="field !gap-2">
           <label for="feedback-email">E-mail</label>
-          <input id="feedback-email" type="email" autocomplete="email" aria-describedby="feedback-email-error">
+          <input id="feedback-email" class="!rounded-medium !border-outline !bg-card" type="email" autocomplete="email" aria-describedby="feedback-email-error">
           <p id="feedback-email-error" class="form-error" aria-live="polite"></p>
         </div>
-        <div class="field">
+        <div class="field !gap-2">
           <label for="feedback-phone">Номер телефона</label>
-          <input id="feedback-phone" type="tel" value="+7" inputmode="numeric" autocomplete="tel" aria-describedby="feedback-phone-error">
+          <input id="feedback-phone" class="!rounded-medium !border-outline !bg-card" type="tel" value="+7" inputmode="numeric" autocomplete="tel" aria-describedby="feedback-phone-error">
           <p id="feedback-phone-error" class="form-error" aria-live="polite"></p>
         </div>
-        <div class="field">
+        <div class="field !gap-2">
           <label for="feedback-message">Сообщение</label>
-          <textarea id="feedback-message" rows="4" aria-describedby="feedback-message-error"></textarea>
+          <textarea id="feedback-message" class="!rounded-medium !border-outline !bg-card" rows="4" aria-describedby="feedback-message-error"></textarea>
           <p id="feedback-message-error" class="form-error" aria-live="polite"></p>
         </div>
-        <button type="submit">Отправить</button>
+        <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-transparent bg-primary text-on-primary hover:bg-primary-hover !rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Отправить</button>
       </form>
       <p id="feedback-status" class="form-status" role="status"></p>
     </section>
-    <section class="panel about" aria-labelledby="about-heading">
+    <section class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel about !mt-8 !rounded-large !border-card-outline !bg-surface !shadow-level-1" aria-labelledby="about-heading">
       <h2 id="about-heading">О проекте</h2>
       <p>Фильмотека помогает вести личный список просмотренных фильмов и планировать, что посмотреть дальше.</p>
       <ul>
