@@ -5,6 +5,7 @@ const films = [
   { id: 1, title: 'Интерстеллар', genre: 'Фантастика', rating: 9 },
   { id: 2, title: 'Начало', genre: 'Фантастика', rating: 8 },
   { id: 3, title: 'Зелёная миля', genre: 'Драма', rating: null },
+  { id: 4, title: 'Зелёная миля', genre: 'Драма', rating: null },
 ]
 
 // Показывает список фильмов.
