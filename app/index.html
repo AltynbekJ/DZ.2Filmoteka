@@ -1,10 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>app</title>
+    <title>Фильмотека на React</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-page: #f5f4f3;
+        --color-on-surface: #231a16;
+        --color-card: #ffffff;
+        --color-card-outline: #ded0c8;
+        --color-surface-container: #f7e8e0;
+        --color-rating-surface: #ffede1;
+        --color-rating-text: #823000;
+        --color-star: #e5ae00;
+        --font-sans: system-ui, sans-serif;
+        --text-headline: 2rem;
+        --text-title: 1.25rem;
+        --text-label: 0.875rem;
+        --radius-medium: 8px;
+        --radius-large: 12px;
+        --shadow-level-1: 0 1px 3px rgb(35 26 22 / 20%);
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
