@@ -7,16 +7,40 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
-    @theme { }
+    @theme {
+      --color-primary: #ff6600;
+      --color-on-primary: #1b100b;
+      --color-surface: #fff8f5;
+      --color-on-surface: #231a16;
+      --color-outline: #75665f;
+      --color-header: #231a16;
+      --color-on-header: #fff8f5;
+      --color-header-control: #42342e;
+      --color-header-hover: #5a463c;
+      --color-header-outline: #b8a49a;
+      --font-sans: system-ui, sans-serif;
+      --text-display: 3rem;
+      --text-headline: 2rem;
+      --text-title: 1.25rem;
+      --text-body: 1rem;
+      --text-label: 0.875rem;
+      --radius-small: 4px;
+      --radius-medium: 8px;
+      --radius-large: 12px;
+      --radius-extra-large: 16px;
+      --radius-full-md: 28px;
+      --shadow-level-1: 0 1px 3px rgb(35 26 22 / 20%);
+      --shadow-level-2: 0 3px 6px rgb(35 26 22 / 20%);
+    }
   </style>
   <script src="watchlist-data.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
-  <header class="page-header">
-    <div class="header-content">
-      <p class="site-name">Фильмотека</p>
-      <button id="view-switch" class="button-secondary" type="button" aria-controls="watched-view watchlist-view">
+  <header class="page-header bg-header text-on-header">
+    <div class="header-content mx-auto flex max-w-[46rem] items-center justify-between gap-2 px-4 py-2">
+      <p class="site-name flex items-center gap-2 text-[clamp(1rem,4vw,1.25rem)] font-extrabold [overflow-wrap:anywhere] before:h-[1.2em] before:w-1 before:shrink-0 before:rounded-small before:bg-primary before:content-['']">Фильмотека</p>
+      <button id="view-switch" class="button-secondary !rounded-full-md !border-header-outline !bg-header-control !text-on-header hover:!bg-header-hover focus-visible:!outline-primary" type="button" aria-controls="watched-view watchlist-view">
         Хочу посмотреть
       </button>
     </div>
