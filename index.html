@@ -18,6 +18,9 @@
       --color-header-control: #42342e;
       --color-header-hover: #5a463c;
       --color-header-outline: #b8a49a;
+      --color-primary-hover: #e65c00;
+      --color-surface-container: #f7e8e0;
+      --color-surface-hover: #efded4;
       --font-sans: system-ui, sans-serif;
       --text-display: 3rem;
       --text-headline: 2rem;
@@ -51,33 +54,33 @@
     <div id="watched-view">
       <section class="panel" aria-labelledby="add-heading">
         <h2 id="add-heading">Добавить фильм</h2>
-        <form id="film-form">
-          <div class="field">
+        <form id="film-form" class="grid gap-4 mt-4">
+          <div class="field !gap-2">
             <label for="title">Название</label>
-            <input id="title" name="title" type="text" required data-required-message="Введите название фильма.">
+            <input id="title" class="!rounded-medium !border-outline !bg-surface !text-on-surface !px-4 !py-2" name="title" type="text" required data-required-message="Введите название фильма.">
           </div>
 
-          <div class="field">
+          <div class="field !gap-2">
             <label for="category">Жанр</label>
-            <div class="film-form-controls">
-              <div class="genre-control">
+            <div class="film-form-controls grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <div class="genre-control grid max-w-72 grid-cols-[minmax(0,1fr)_44px] items-center gap-2">
                 <div class="genre-picker">
-                  <select id="category" name="category" data-genre-field required data-required-message="Выберите жанр.">
+                  <select id="category" class="!rounded-medium !border-outline !bg-surface-container !px-4 !py-2" name="category" data-genre-field required data-required-message="Выберите жанр.">
                     <option value="" disabled selected>Выберите жанр</option>
                   </select>
                   <span class="genre-selection" aria-hidden="true"></span>
                 </div>
-                <button id="add-genre" class="button-secondary genre-add" type="button" data-genre-target="category" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
+                <button id="add-genre" class="button-secondary genre-add !rounded-medium !border-outline !bg-surface !text-on-surface hover:!bg-surface-hover" type="button" data-genre-target="category" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
               </div>
               <input name="rating" type="hidden">
-              <button class="film-rating rating-trigger" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Оценка</button>
+              <button class="film-rating rating-trigger !rounded-medium" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Оценка</button>
             </div>
           </div>
 
           <input name="comment" type="hidden">
-          <button class="button-secondary comment-trigger" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
+          <button class="button-secondary comment-trigger !rounded-medium" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
 
-          <button type="submit">Добавить</button>
+          <button class="!rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Добавить</button>
           <p id="form-error" class="form-error" role="alert"></p>
         </form>
         <p id="form-status" class="form-status" role="status"></p>
@@ -132,24 +135,24 @@
     <div id="watchlist-view" hidden>
       <section class="panel" aria-labelledby="add-watchlist-heading">
         <h2 id="add-watchlist-heading">Добавить фильм</h2>
-        <form id="watchlist-form">
-          <div class="field">
+        <form id="watchlist-form" class="grid gap-4 mt-4">
+          <div class="field !gap-2">
             <label for="watchlist-title">Название</label>
-            <input id="watchlist-title" name="title" type="text" required data-required-message="Введите название фильма.">
+            <input id="watchlist-title" class="!rounded-medium !border-outline !bg-surface !text-on-surface !px-4 !py-2" name="title" type="text" required data-required-message="Введите название фильма.">
           </div>
-          <div class="field">
+          <div class="field !gap-2">
             <label for="watchlist-genre">Жанр</label>
-            <div class="genre-control">
+            <div class="genre-control grid max-w-72 grid-cols-[minmax(0,1fr)_44px] items-center gap-2">
               <div class="genre-picker">
-                <select id="watchlist-genre" name="genre" data-genre-field required data-required-message="Выберите жанр.">
+                <select id="watchlist-genre" class="!rounded-medium !border-outline !bg-surface-container !px-4 !py-2" name="genre" data-genre-field required data-required-message="Выберите жанр.">
                   <option value="" disabled selected>Выберите жанр</option>
                 </select>
                 <span class="genre-selection" aria-hidden="true"></span>
               </div>
-              <button class="button-secondary genre-add" type="button" data-genre-target="watchlist-genre" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
+              <button class="button-secondary genre-add !rounded-medium !border-outline !bg-surface !text-on-surface hover:!bg-surface-hover" type="button" data-genre-target="watchlist-genre" aria-haspopup="dialog" aria-label="Добавить жанр" title="Добавить жанр"></button>
             </div>
           </div>
-          <button type="submit">Добавить</button>
+          <button class="!rounded-full-md !bg-primary !text-on-primary !px-4 !py-2 hover:!bg-primary-hover" type="submit">Добавить</button>
           <p id="watchlist-error" class="form-error" role="alert"></p>
         </form>
       </section>
