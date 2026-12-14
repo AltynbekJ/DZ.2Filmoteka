@@ -21,6 +21,11 @@
       --color-primary-hover: #e65c00;
       --color-surface-container: #f7e8e0;
       --color-surface-hover: #efded4;
+      --color-card: #ffffff;
+      --color-card-outline: #ded0c8;
+      --color-card-muted: #5d514b;
+      --color-rating-surface: #ffede1;
+      --color-rating-text: #823000;
       --font-sans: system-ui, sans-serif;
       --text-display: 3rem;
       --text-headline: 2rem;
@@ -128,7 +133,7 @@
           </div>
         </div>
         <p id="empty-list" class="empty-list" role="status">Фильмов пока нет.</p>
-        <ol id="film-list" class="film-list" role="list"></ol>
+        <ol id="film-list" class="film-list mt-2 grid list-none gap-2 p-0" role="list"></ol>
       </section>
     </div>
 
@@ -158,9 +163,9 @@
       </section>
       <section class="collection" aria-label="Фильмы в планах">
         <button id="pick-watchlist-film" class="watchlist-pick" type="button" aria-controls="watchlist-recommendation" disabled>Подобрать фильм</button>
-        <section id="watchlist-recommendation" class="film watchlist-recommendation" aria-labelledby="recommendation-title" hidden>
-          <h2 id="recommendation-title" class="film-title" tabindex="-1"></h2>
-          <p class="film-details"><span class="film-category"></span><span class="film-rating"></span></p>
+        <section id="watchlist-recommendation" class="film watchlist-recommendation rounded-large border border-card-outline bg-card p-4 [overflow-wrap:anywhere]" aria-labelledby="recommendation-title" hidden>
+          <h2 id="recommendation-title" class="film-title !text-title" tabindex="-1"></h2>
+          <p class="film-details !mt-2 flex flex-wrap items-baseline gap-2 text-label text-card-muted"><span class="film-category !rounded-medium !bg-surface-container !text-on-surface"></span><span class="film-rating !rounded-medium !bg-rating-surface !text-rating-text"></span></p>
           <p id="recommendation-status" class="empty-list" role="status" hidden>Все варианты показаны</p>
           <div>
             <div class="film-actions">
@@ -216,7 +221,7 @@
         </div>
         <h2 class="visually-hidden">Фильмы в планах</h2>
         <p id="empty-watchlist" class="empty-list" role="status" hidden>В списке пока нет фильмов.</p>
-        <ol id="watchlist" class="film-list" role="list"></ol>
+        <ol id="watchlist" class="film-list mt-2 grid list-none gap-2 p-0" role="list"></ol>
       </section>
     </div>
 
@@ -313,28 +318,28 @@
     </dialog>
 
     <template id="watchlist-film-template">
-      <li class="film watchlist-film">
-        <div class="film-heading">
-          <h3 class="film-title"></h3>
-          <button class="remove-watchlist button-secondary film-remove" type="button" title="Убрать из планов" hidden><span aria-hidden="true">×</span></button>
+      <li class="film watchlist-film rounded-large border border-card-outline bg-card p-4 [overflow-wrap:anywhere]">
+        <div class="film-heading grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+          <h3 class="film-title col-start-1 !text-title"></h3>
+          <button class="remove-watchlist button-secondary film-remove !w-11 !p-0 !border-transparent !text-card-muted !text-2xl !leading-none" type="button" title="Убрать из планов" hidden><span aria-hidden="true">×</span></button>
         </div>
-        <div class="watchlist-summary">
-          <p class="film-details"><span class="film-category"></span><span class="film-rating"></span></p>
-          <button class="mark-watched button-secondary" type="button" aria-haspopup="dialog">Просмотрел</button>
+        <div class="watchlist-summary mt-2 flex flex-wrap items-center justify-between gap-2">
+          <p class="film-details !m-0 flex flex-[1_1_10rem] flex-wrap items-baseline gap-2 text-label text-card-muted"><span class="film-category !rounded-medium !bg-surface-container !text-on-surface"></span><span class="film-rating !rounded-medium !bg-rating-surface !text-rating-text"></span></p>
+          <button class="mark-watched button-secondary ms-auto" type="button" aria-haspopup="dialog">Просмотрел</button>
         </div>
         <p class="form-error film-error" role="alert"></p>
       </li>
     </template>
 
     <template id="film-template">
-      <li class="film">
-        <div class="film-heading">
-          <h3 class="film-title"></h3>
-          <button class="delete-film button-secondary film-remove" type="button" title="Удалить фильм" aria-haspopup="dialog" aria-controls="delete-film-dialog"><span aria-hidden="true">×</span></button>
+      <li class="film rounded-large border border-card-outline bg-card p-4 [overflow-wrap:anywhere]">
+        <div class="film-heading grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+          <h3 class="film-title col-start-1 !text-title"></h3>
+          <button class="delete-film button-secondary film-remove !w-11 !p-0 !border-transparent !text-card-muted !text-2xl !leading-none" type="button" title="Удалить фильм" aria-haspopup="dialog" aria-controls="delete-film-dialog"><span aria-hidden="true">×</span></button>
         </div>
-        <p class="film-details">
-          <span class="film-category"></span>
-          <button class="film-rating rating-trigger edit-rating" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Не оценено</button>
+        <p class="film-details !mt-2 flex flex-wrap items-baseline gap-2 text-label text-card-muted">
+          <span class="film-category !rounded-medium !bg-surface-container !text-on-surface"></span>
+          <button class="film-rating rating-trigger edit-rating !rounded-medium !bg-rating-surface !text-rating-text" type="button" aria-haspopup="dialog" aria-controls="rating-dialog">Не оценено</button>
           <button class="button-secondary comment-trigger edit-comment" type="button" aria-haspopup="dialog" aria-controls="comment-dialog">Комментарий</button>
           <time class="film-date" datetime="2000-01-01"></time>
         </p>

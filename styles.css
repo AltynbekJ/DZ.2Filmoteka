@@ -70,8 +70,7 @@ h2 {
   font-size: 1.3rem;
 }
 
-.panel,
-.film {
+.panel {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 0.875rem;
@@ -111,8 +110,7 @@ h2 {
 }
 
 form,
-.field,
-.film-list {
+.field {
   display: grid;
 }
 
@@ -419,60 +417,6 @@ button:hover {
   color: var(--muted);
 }
 
-.film-list {
-  gap: 0.75rem;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.film {
-  padding: 1rem;
-  overflow-wrap: anywhere;
-}
-
-.film-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.5rem;
-}
-
-.film-heading .film-title {
-  grid-column: 1;
-}
-
-.film-remove {
-  width: 44px;
-  padding: 0;
-  border-color: transparent;
-  color: var(--muted);
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.watchlist-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  margin-top: 0.25rem;
-}
-
-.watchlist-summary .film-details {
-  flex: 1 1 10rem;
-  margin: 0;
-}
-
-.watchlist-summary .mark-watched {
-  margin-inline-start: auto;
-}
-
-.film-title {
-  font-size: 1.15rem;
-}
-
 .film-category,
 .film-rating {
   max-width: 100%;
@@ -528,16 +472,6 @@ button:hover {
     overflow-wrap: anywhere;
     white-space: normal;
   }
-}
-
-.film-details {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-  margin-top: 0.25rem;
-  color: var(--muted);
-  font-size: 0.9rem;
 }
 
 .comment-trigger {
