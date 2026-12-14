@@ -1,4 +1,5 @@
 import FilmCard from './components/FilmCard.jsx'
+import Header from './components/Header.jsx'
 import './App.css'
 
 const films = [
@@ -13,7 +14,7 @@ function App() {
   return (
     <main className="min-h-screen bg-page px-4 py-8 font-sans text-on-surface">
       <section className="mx-auto max-w-[46rem]" aria-labelledby="films-heading">
-        <h1 id="films-heading" className="mb-6 text-headline font-bold">Фильмотека на React</h1>
+        <Header title="Фильмотека на React" subtitle="" />
         <ul className="grid list-none gap-2 p-0">
           {films.map((film) => (
             <li key={film.id}>
