@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import FilmCard from './components/FilmCard.jsx'
 import Header from './components/Header.jsx'
 import './App.css'
@@ -11,17 +12,22 @@ const films = [
 
 // Показывает список фильмов.
 function App() {
+  const [filmsVisible, setFilmsVisible] = useState(true)
+
   return (
     <main className="min-h-screen bg-page px-4 py-8 font-sans text-on-surface">
       <section className="mx-auto max-w-[46rem]" aria-labelledby="films-heading">
         <Header title="Фильмотека на React" subtitle="" />
-        <ul className="grid list-none gap-2 p-0">
+        <button type="button" className="min-h-11" onClick={() => setFilmsVisible(!filmsVisible)}>
+          {filmsVisible ? 'Скрыть фильмы' : 'Показать фильмы'}
+        </button>
+        {filmsVisible && <ul className="grid list-none gap-2 p-0">
           {films.map((film) => (
             <li key={film.id}>
               <FilmCard title={film.title} genre={film.genre} rating={film.rating} />
             </li>
           ))}
-        </ul>
+        </ul>}
       </section>
     </main>
   )
