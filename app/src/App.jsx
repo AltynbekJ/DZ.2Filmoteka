@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import FilmCard from './components/FilmCard.jsx'
 import FilmForm from './components/FilmForm.jsx'
 import Header from './components/Header.jsx'
-import WatchlistCard from './components/WatchlistCard.jsx'
+import FilmCollection from './components/FilmCollection.jsx'
 import { kinopoiskTop100 } from './watchlist-data.js'
 
 const storageKey = 'filmoteka.films'
@@ -23,7 +22,16 @@ function App() {
   })
   const [library, setLibrary] = useState(initial.library)
   const [error, setError] = useState(initial.error)
-  const [isWatchlist, setIsWatchlist] = useState(false)
+  const [isWatchlist, setIsWatchlist] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('filmoteka.viewPreferences') ?? '{}')?.showWatchlist === true } catch { return false }
+  })
+
+  // Переключает раздел и сохраняет выбор в браузере.
+  function switchView() {
+    const next = !isWatchlist
+    setIsWatchlist(next); setError('')
+    try { const preferences = JSON.parse(localStorage.getItem('filmoteka.viewPreferences') ?? '{}') ?? {}; localStorage.setItem('filmoteka.viewPreferences', JSON.stringify({ ...preferences, showWatchlist: next })) } catch { /* Выбор действует до перезагрузки. */ }
+  }
 
   // Сохраняет обновлённый список и остальные данные библиотеки.
   function saveLibrary(changes) {
@@ -73,14 +81,12 @@ function App() {
     return saveLibrary({ films: [watched, ...library.films], watchlistFilms: fromCatalog ? library.watchlistFilms : library.watchlistFilms.filter((item) => item.id !== film.id), watchedCatalogIds: fromCatalog ? [...library.watchedCatalogIds, film.id] : library.watchedCatalogIds })
   }
 
-  return <div className="min-h-screen bg-page font-sans text-on-surface"><Header isWatchlist={isWatchlist} onSwitch={() => { setIsWatchlist(!isWatchlist); setError('') }} />
+  return <div className="min-h-screen bg-page font-sans text-on-surface"><Header isWatchlist={isWatchlist} onSwitch={switchView} />
     <main className="mx-auto max-w-[46rem] px-4 py-8"><h1 className="mb-6 text-center text-headline font-bold">{isWatchlist ? 'Хочу посмотреть' : 'Просмотренные'}</h1>
       {error && <p role="alert" className="mb-4 text-film-error">{error}</p>}
       {library && <><FilmForm key={isWatchlist ? 'watchlist' : 'watched'} onAdd={isWatchlist ? addWatchlistFilm : addFilm} onAddGenre={addGenre} isWatchlist={isWatchlist} customGenres={library.customGenres} saveError={error} />
-        {isWatchlist ? <section className="mt-8" aria-labelledby="watchlist-heading"><h2 id="watchlist-heading" className="text-center text-title font-bold">Фильмы в планах</h2><ul className="mt-4 grid list-none gap-2 p-0">{library.watchlistFilms.map((film) => <li key={`own-${film.id}`}><WatchlistCard film={film} fromCatalog={false} onWatch={watchFilm} onRemove={removeWatchlistFilm} /></li>)}{kinopoiskTop100.filter((film) => !library.watchedCatalogIds.includes(film.id)).map((film) => <li key={`catalog-${film.id}`}><WatchlistCard film={film} fromCatalog onWatch={watchFilm} onRemove={removeWatchlistFilm} /></li>)}</ul></section> :
-        <section className="mt-8" aria-labelledby="films-heading"><h2 id="films-heading" className="text-center text-title font-bold">Мои фильмы</h2>
-          {library.films.length === 0 ? <p className="mt-4 text-center">Фильмов пока нет.</p> : <ul className="mt-4 grid list-none gap-2 p-0">{library.films.map((film) => <li key={film.id}><FilmCard film={film} onUpdate={updateFilm} onDelete={deleteFilm} /></li>)}</ul>}
-        </section>}</>}
+        <div hidden={isWatchlist}><FilmCollection library={library} catalog={kinopoiskTop100} isWatchlist={false} onUpdate={updateFilm} onDelete={deleteFilm} onWatch={watchFilm} onRemove={removeWatchlistFilm} /></div>
+        <div hidden={!isWatchlist}><FilmCollection library={library} catalog={kinopoiskTop100} isWatchlist onUpdate={updateFilm} onDelete={deleteFilm} onWatch={watchFilm} onRemove={removeWatchlistFilm} /></div></>}
     </main></div>
 }
 
