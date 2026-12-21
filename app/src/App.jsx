@@ -2,6 +2,7 @@ import { useState } from 'react'
 import FilmForm from './components/FilmForm.jsx'
 import Header from './components/Header.jsx'
 import FilmCollection from './components/FilmCollection.jsx'
+import FeedbackForm from './components/FeedbackForm.jsx'
 import { kinopoiskTop100 } from './watchlist-data.js'
 
 const storageKey = 'filmoteka.films'
@@ -87,6 +88,7 @@ function App() {
       {library && <><FilmForm key={isWatchlist ? 'watchlist' : 'watched'} onAdd={isWatchlist ? addWatchlistFilm : addFilm} onAddGenre={addGenre} isWatchlist={isWatchlist} customGenres={library.customGenres} saveError={error} />
         <div hidden={isWatchlist}><FilmCollection library={library} catalog={kinopoiskTop100} isWatchlist={false} onUpdate={updateFilm} onDelete={deleteFilm} onWatch={watchFilm} onRemove={removeWatchlistFilm} /></div>
         <div hidden={!isWatchlist}><FilmCollection library={library} catalog={kinopoiskTop100} isWatchlist onUpdate={updateFilm} onDelete={deleteFilm} onWatch={watchFilm} onRemove={removeWatchlistFilm} /></div></>}
+      <FeedbackForm />
     </main></div>
 }
 
