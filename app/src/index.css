@@ -14,6 +14,12 @@
   --color-rating-surface: #ffede1;
   --color-rating-text: #823000;
   --color-star: #e5ae00;
+  --color-header: #231a16;
+  --color-on-header: #fff8f5;
+  --color-film-primary: #ff6600;
+  --color-film-primary-hover: #e65c00;
+  --color-on-film-primary: #1b100b;
+  --color-film-error: #9b281d;
   --font-sans: system-ui, sans-serif;
   --text-headline: 2rem;
   --text-title: 1.25rem;

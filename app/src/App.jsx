@@ -1,68 +1,61 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import FilmCard from './components/FilmCard.jsx'
 import FilmForm from './components/FilmForm.jsx'
 import Header from './components/Header.jsx'
-import './App.css'
 
-const initialFilms = [
-  { id: 1, title: 'Интерстеллар', genre: 'Фантастика', rating: 9 },
-  { id: 2, title: 'Начало', genre: 'Фантастика', rating: 8 },
-  { id: 3, title: 'Зелёная миля', genre: 'Драма', rating: null },
-  { id: 4, title: 'Зелёная миля', genre: 'Драма', rating: null },
-]
+const storageKey = 'filmoteka.films'
 
-// Показывает список фильмов.
+// Читает библиотеку в формате старой страницы.
+function readLibrary() {
+  const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+  const library = Array.isArray(saved) ? { films: saved, watchedCatalogIds: [] } : saved
+  if (!library || !Array.isArray(library.films)) throw new Error('Некорректные данные')
+  return { ...library, films: library.films.map((film, index) => ({ ...film, id: film.id ?? `legacy-${index}` })), customGenres: library.customGenres ?? [], watchlistFilms: library.watchlistFilms ?? [] }
+}
+
+// Показывает просмотренные фильмы и сохраняет изменения в браузере.
 function App() {
-  const [filmsVisible, setFilmsVisible] = useState(true)
-  const [films, setFilms] = useState(() => {
-    try {
-      const savedFilms = JSON.parse(localStorage.getItem('react-films'))
-      return Array.isArray(savedFilms) ? savedFilms : initialFilms
-    } catch {
-      return initialFilms
-    }
+  const [initial] = useState(() => {
+    try { return { library: readLibrary(), error: '' } }
+    catch { return { library: null, error: 'Не удалось прочитать сохранённые фильмы.' } }
   })
+  const [library, setLibrary] = useState(initial.library)
+  const [error, setError] = useState(initial.error)
 
-  useEffect(() => {
+  // Сохраняет обновлённый список и остальные данные библиотеки.
+  function saveFilms(films) {
     try {
-      localStorage.setItem('react-films', JSON.stringify(films))
-    } catch {
-      // Список остаётся доступным до закрытия страницы.
-    }
-  }, [films])
+      const updated = { ...readLibrary(), films }
+      localStorage.setItem(storageKey, JSON.stringify(updated))
+      setLibrary(updated)
+      setError('')
+      return true
+    } catch { setError('Не удалось сохранить изменения в браузере.'); return false }
+  }
 
-  // Добавляет фильм в список.
+  // Добавляет просмотренный фильм в начало списка.
   function addFilm(film) {
-    setFilms((previousFilms) => [
-      ...previousFilms,
-      { ...film, id: Math.max(0, ...previousFilms.map((item) => item.id)) + 1 },
-    ])
+    return saveFilms([{ ...film, id: crypto.randomUUID(), dateAdded: new Date().toLocaleDateString('en-CA') }, ...library.films])
   }
 
-  // Удаляет фильм из списка по его идентификатору.
+  // Обновляет оценку или комментарий фильма.
+  function updateFilm(id, changes) {
+    return saveFilms(library.films.map((film) => film.id === id ? { ...film, ...changes } : film))
+  }
+
+  // Удаляет выбранный фильм.
   function deleteFilm(id) {
-    setFilms((previousFilms) => previousFilms.filter((film) => film.id !== id))
+    return saveFilms(library.films.filter((film) => film.id !== id))
   }
 
-  return (
-    <main className="min-h-screen bg-page px-4 py-8 font-sans text-on-surface">
-      <section className="mx-auto max-w-[46rem]" aria-labelledby="films-heading">
-        <Header title="Фильмотека на React" subtitle="" />
-        <FilmForm onAdd={addFilm} />
-        <p className="my-4">Всего фильмов: {films.length}</p>
-        <button type="button" className="min-h-11" onClick={() => setFilmsVisible(!filmsVisible)}>
-          {filmsVisible ? 'Скрыть фильмы' : 'Показать фильмы'}
-        </button>
-        {filmsVisible && <ul className="grid list-none gap-2 p-0">
-          {films.map((film) => (
-            <li key={film.id}>
-              <FilmCard title={film.title} genre={film.genre} rating={film.rating} onDelete={() => deleteFilm(film.id)} />
-            </li>
-          ))}
-        </ul>}
-      </section>
-    </main>
-  )
+  return <div className="min-h-screen bg-page font-sans text-on-surface"><Header />
+    <main className="mx-auto max-w-[46rem] px-4 py-8"><h1 className="mb-6 text-center text-headline font-bold">Просмотренные</h1>
+      {error && <p role="alert" className="mb-4 text-film-error">{error}</p>}
+      {library && <><FilmForm onAdd={addFilm} customGenres={library.customGenres} />
+        <section className="mt-8" aria-labelledby="films-heading"><h2 id="films-heading" className="text-center text-title font-bold">Мои фильмы</h2>
+          {library.films.length === 0 ? <p className="mt-4 text-center">Фильмов пока нет.</p> : <ul className="mt-4 grid list-none gap-2 p-0">{library.films.map((film) => <li key={film.id}><FilmCard film={film} onUpdate={updateFilm} onDelete={deleteFilm} /></li>)}</ul>}
+        </section></>}
+    </main></div>
 }
 
 export default App

@@ -1,72 +1,46 @@
 import { useRef, useState } from 'react'
+import { Button } from './ui/button.jsx'
+import { Input } from './ui/input.jsx'
+import { Label } from './ui/label.jsx'
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog.jsx'
+import RatingInput from './RatingInput.jsx'
 
-// Показывает форму добавления фильма.
-function FilmForm({ onAdd }) {
+const genres = ['Аниме', 'Биография', 'Боевик', 'Вестерн', 'Военный', 'Детектив', 'Драма', 'История', 'Комедия', 'Криминал', 'Мелодрама', 'Мультфильм', 'Приключения', 'Триллер', 'Ужасы', 'Фантастика', 'Фэнтези']
+
+// Показывает управляемую форму добавления фильма в окне.
+function FilmForm({ onAdd, customGenres }) {
+  const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
-  const [genre, setGenre] = useState('')
-  const [rating, setRating] = useState('')
-  const [errors, setErrors] = useState({})
+  const [category, setCategory] = useState('')
+  const [rating, setRating] = useState(null)
+  const [comment, setComment] = useState('')
+  const [error, setError] = useState('')
   const titleRef = useRef(null)
-  const genreRef = useRef(null)
-  const ratingRef = useRef(null)
+  const categoryRef = useRef(null)
 
-  // Проверяет поля и передаёт фильм в список.
+  // Проверяет форму и добавляет фильм.
   function handleSubmit(e) {
     e.preventDefault()
     const cleanTitle = title.trim()
-    const cleanGenre = genre.trim()
-    const ratingNumber = Number(rating)
-    const nextErrors = {}
-
-    if (!cleanTitle) {
-      nextErrors.title = 'Введите название фильма.'
+    if (!cleanTitle) { setError('Введите название фильма.'); titleRef.current.focus(); return }
+    if (!category) { setError('Выберите жанр.'); categoryRef.current.focus(); return }
+    if (onAdd({ title: cleanTitle.replace(/\p{L}/u, (letter) => letter.toLocaleUpperCase('ru')), category, rating, comment: comment.trim() })) {
+      setTitle(''); setCategory(''); setRating(null); setComment(''); setError(''); setOpen(false)
     }
-    if (!cleanGenre) {
-      nextErrors.genre = 'Введите жанр фильма.'
-    }
-    if (rating !== '' && (Number.isNaN(ratingNumber) || ratingNumber < 1 || ratingNumber > 10)) {
-      nextErrors.rating = 'Введите оценку от 1 до 10.'
-    }
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors)
-      if (nextErrors.title) titleRef.current.focus()
-      else if (nextErrors.genre) genreRef.current.focus()
-      else ratingRef.current.focus()
-      return
-    }
-
-    onAdd({
-      title: cleanTitle[0].toLocaleUpperCase('ru-RU') + cleanTitle.slice(1),
-      genre: cleanGenre,
-      rating: rating === '' ? null : ratingNumber,
-    })
-    setTitle('')
-    setGenre('')
-    setRating('')
-    setErrors({})
   }
 
-  return (
-    <form className="my-4 grid gap-4 rounded-large border border-card-outline bg-card p-4 shadow-level-1" onSubmit={handleSubmit} noValidate>
-      <h2 className="text-title font-bold">Добавить фильм</h2>
-      <label className="grid gap-2" htmlFor="film-title">
-        Название
-        <input ref={titleRef} id="film-title" className="min-h-11 rounded-medium border border-card-outline px-2" value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? 'film-title-error' : undefined} />
-        {errors.title && <span id="film-title-error" role="alert">{errors.title}</span>}
-      </label>
-      <label className="grid gap-2" htmlFor="film-genre">
-        Жанр
-        <input ref={genreRef} id="film-genre" className="min-h-11 rounded-medium border border-card-outline px-2" value={genre} onChange={(e) => setGenre(e.target.value)} aria-invalid={Boolean(errors.genre)} aria-describedby={errors.genre ? 'film-genre-error' : undefined} />
-        {errors.genre && <span id="film-genre-error" role="alert">{errors.genre}</span>}
-      </label>
-      <label className="grid gap-2" htmlFor="film-rating">
-        Оценка от 1 до 10 (необязательно)
-        <input ref={ratingRef} id="film-rating" type="number" min="1" max="10" className="min-h-11 rounded-medium border border-card-outline px-2" value={rating} onChange={(e) => setRating(e.target.value)} aria-invalid={Boolean(errors.rating)} aria-describedby={errors.rating ? 'film-rating-error' : undefined} />
-        {errors.rating && <span id="film-rating-error" role="alert">{errors.rating}</span>}
-      </label>
-      <button type="submit" className="min-h-11 rounded-medium bg-surface-container px-4 font-bold">Добавить фильм</button>
-    </form>
-  )
+  return <Dialog open={open} onOpenChange={setOpen}><DialogTrigger asChild><Button className="min-h-11 bg-film-primary px-4 font-bold text-on-film-primary hover:bg-film-primary-hover">Добавить фильм</Button></DialogTrigger>
+    <DialogContent showCloseButton={false} className="max-h-[90vh] overflow-y-auto"><DialogTitle>Добавить фильм</DialogTitle><DialogDescription>Укажите название и жанр фильма.</DialogDescription>
+      <form onSubmit={handleSubmit} noValidate className="grid gap-4">
+        <div className="grid gap-2"><Label htmlFor="film-title">Название</Label><Input ref={titleRef} id="film-title" className="min-h-11" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+        <div className="grid gap-2"><Label htmlFor="film-genre">Жанр</Label><select ref={categoryRef} id="film-genre" className="min-h-11 rounded-medium border border-input bg-background px-4" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">Выберите жанр</option>{[...genres, ...customGenres.map((genre) => genre.name)].map((genre) => <option key={genre} value={genre}>{genre}</option>)}</select></div>
+        <RatingInput value={rating} onChange={setRating} />
+        <div className="grid gap-2"><Label htmlFor="film-comment">Комментарий</Label><textarea id="film-comment" className="min-h-11 rounded-medium border border-input p-2" value={comment} onChange={(e) => setComment(e.target.value)} /></div>
+        {error && <p role="alert" className="text-film-error">{error}</p>}
+        <div className="flex flex-wrap gap-2"><Button type="submit" className="min-h-11 bg-film-primary text-on-film-primary">Добавить</Button><Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(false)}>Отмена</Button></div>
+      </form>
+    </DialogContent>
+  </Dialog>
 }
 
 export default FilmForm
