@@ -35,7 +35,7 @@ function FilmForm({ onAdd, customGenres, onAddGenre, isWatchlist, saveError }) {
     }
   }
 
-  return <Dialog open={open} onOpenChange={setOpen}><DialogTrigger asChild><Button className="min-h-11 bg-film-primary px-4 font-bold text-on-film-primary hover:bg-film-primary-hover">Добавить фильм</Button></DialogTrigger>
+  return <Dialog open={open} onOpenChange={setOpen}><DialogTrigger asChild><Button size="xl" className="font-bold">Добавить фильм</Button></DialogTrigger>
     <DialogContent showCloseButton={false} className="max-h-[90vh] overflow-y-auto"><DialogTitle>Добавить фильм</DialogTitle><DialogDescription>Укажите название и жанр фильма.</DialogDescription>
       <form onSubmit={handleSubmit} noValidate className="grid gap-4">
         <div className="grid gap-2"><Label htmlFor="film-title">Название</Label><Input ref={titleRef} id="film-title" className="min-h-11" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
