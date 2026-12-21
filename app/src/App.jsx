@@ -39,6 +39,11 @@ function App() {
     ])
   }
 
+  // Удаляет фильм из списка по его идентификатору.
+  function deleteFilm(id) {
+    setFilms((previousFilms) => previousFilms.filter((film) => film.id !== id))
+  }
+
   return (
     <main className="min-h-screen bg-page px-4 py-8 font-sans text-on-surface">
       <section className="mx-auto max-w-[46rem]" aria-labelledby="films-heading">
@@ -51,7 +56,7 @@ function App() {
         {filmsVisible && <ul className="grid list-none gap-2 p-0">
           {films.map((film) => (
             <li key={film.id}>
-              <FilmCard title={film.title} genre={film.genre} rating={film.rating} />
+              <FilmCard title={film.title} genre={film.genre} rating={film.rating} onDelete={() => deleteFilm(film.id)} />
             </li>
           ))}
         </ul>}
