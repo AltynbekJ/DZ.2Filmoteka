@@ -3,6 +3,7 @@ import FilmForm from './components/FilmForm.jsx'
 import Header from './components/Header.jsx'
 import FilmCollection from './components/FilmCollection.jsx'
 import FeedbackForm from './components/FeedbackForm.jsx'
+import About from './components/About.jsx'
 import { kinopoiskTop100 } from './watchlist-data.js'
 
 const storageKey = 'filmoteka.films'
@@ -83,12 +84,13 @@ function App() {
   }
 
   return <div className="min-h-screen bg-page font-sans text-on-surface"><Header isWatchlist={isWatchlist} onSwitch={switchView} />
-    <main className="mx-auto max-w-[46rem] px-4 py-8"><h1 className="mb-6 text-center text-headline font-bold">{isWatchlist ? 'Хочу посмотреть' : 'Просмотренные'}</h1>
+    <main className="mx-auto max-w-[46rem] px-4 py-8 lg:max-w-[64rem]"><h1 className="mb-6 text-center text-headline font-bold [overflow-wrap:anywhere]">{isWatchlist ? 'Хочу посмотреть' : 'Просмотренные'}</h1>
       {error && <p role="alert" className="mb-4 text-film-error">{error}</p>}
       {library && <><FilmForm key={isWatchlist ? 'watchlist' : 'watched'} onAdd={isWatchlist ? addWatchlistFilm : addFilm} onAddGenre={addGenre} isWatchlist={isWatchlist} customGenres={library.customGenres} saveError={error} />
         <div hidden={isWatchlist}><FilmCollection library={library} catalog={kinopoiskTop100} isWatchlist={false} onUpdate={updateFilm} onDelete={deleteFilm} onWatch={watchFilm} onRemove={removeWatchlistFilm} /></div>
         <div hidden={!isWatchlist}><FilmCollection library={library} catalog={kinopoiskTop100} isWatchlist onUpdate={updateFilm} onDelete={deleteFilm} onWatch={watchFilm} onRemove={removeWatchlistFilm} /></div></>}
       <FeedbackForm />
+      <About />
     </main></div>
 }
 
