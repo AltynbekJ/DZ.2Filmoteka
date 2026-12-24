@@ -66,15 +66,15 @@
 </head>
 <body>
   <header class="page-header bg-header text-on-header">
-    <div class="header-content mx-auto flex max-w-[46rem] items-center justify-between gap-2 px-4 py-2">
-      <p class="site-name flex items-center gap-2 text-[clamp(1rem,4vw,1.25rem)] font-extrabold [overflow-wrap:anywhere] before:h-[1.2em] before:w-1 before:shrink-0 before:rounded-small before:bg-primary before:content-['']">Фильмотека</p>
-      <button id="view-switch" class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover button-secondary !rounded-full-md !border-header-outline !bg-header-control !text-on-header hover:!bg-header-hover focus-visible:!outline-primary" type="button" aria-controls="watched-view watchlist-view">
+    <div class="header-content mx-auto flex max-w-[46rem] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:flex-nowrap md:gap-4 lg:max-w-[64rem] lg:px-4">
+      <p class="site-name flex min-w-0 items-center gap-2 text-[clamp(1rem,4vw,1.25rem)] font-extrabold [overflow-wrap:anywhere] before:h-[1.2em] before:w-1 before:shrink-0 before:rounded-small before:bg-primary before:content-['']">Фильмотека</p>
+      <button id="view-switch" class="min-h-11 max-w-full justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface [overflow-wrap:anywhere] hover:bg-surface-hover button-secondary !rounded-full-md !border-header-outline !bg-header-control !text-on-header hover:!bg-header-hover focus-visible:!outline-primary" type="button" aria-controls="watched-view watchlist-view">
         Хочу посмотреть
       </button>
     </div>
   </header>
-  <main>
-    <h1 id="view-heading" class="view-heading" aria-live="polite">Просмотренные</h1>
+  <main class="lg:!max-w-[64rem]">
+    <h1 id="view-heading" class="view-heading [overflow-wrap:anywhere]" aria-live="polite">Просмотренные</h1>
 
     <div id="watched-view">
       <section class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel" aria-labelledby="add-heading">
@@ -87,8 +87,8 @@
 
           <div class="field !gap-2">
             <label for="category">Жанр</label>
-            <div class="film-form-controls grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-              <div class="genre-control grid max-w-72 grid-cols-[minmax(0,1fr)_44px] items-center gap-2">
+            <div class="film-form-controls grid min-w-0 grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+              <div class="genre-control grid min-w-0 max-w-72 grid-cols-[minmax(0,1fr)_44px] items-center gap-2">
                 <div class="genre-picker">
                   <select id="category" class="!rounded-medium !border-outline !bg-surface-container !px-4 !py-2" name="category" data-genre-field required data-required-message="Выберите жанр.">
                     <option value="" disabled selected>Выберите жанр</option>
@@ -113,7 +113,7 @@
 
       <section class="collection" aria-labelledby="list-heading">
         <h2 id="list-heading">Мои фильмы</h2>
-        <div class="collection-tools mt-2 flex items-center justify-center gap-2">
+        <div class="collection-tools mt-2 flex flex-wrap items-center justify-center gap-2 sm:flex-nowrap">
           <div class="field sort-control flex-[0_1_18rem] !gap-2 !rounded-large !border !border-card-outline !bg-card !px-4 !py-2">
             <label for="watched-sort">Сортировка</label>
             <select id="watched-sort" class="!rounded-medium !border-outline !bg-card" aria-controls="film-list">
@@ -194,7 +194,7 @@
             </div>
           </div>
         </section>
-        <div class="collection-tools mt-2 flex items-center justify-center gap-2">
+        <div class="collection-tools mt-2 flex flex-wrap items-center justify-center gap-2 sm:flex-nowrap">
           <div class="field sort-control flex-[0_1_18rem] !gap-2 !rounded-large !border !border-card-outline !bg-card !px-4 !py-2">
             <label for="watchlist-sort">Сортировка</label>
             <select id="watchlist-sort" class="!rounded-medium !border-outline !bg-card" aria-controls="watchlist">
@@ -245,10 +245,10 @@
       </section>
     </div>
 
-    <dialog id="genre-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="genre-dialog-heading">
+    <dialog id="genre-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !max-w-[calc(100vw-1rem)] !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="genre-dialog-heading">
       <h2 id="genre-dialog-heading">Добавить жанр</h2>
       <form id="genre-form">
-        <div class="genre-fields grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] gap-2">
+        <div class="genre-fields grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,8rem)]">
           <div class="field !gap-2">
             <label for="genre-name">Название жанра</label>
             <input id="genre-name" class="!rounded-medium !border-outline !bg-card" name="genreName" type="text" required data-required-message="Введите название жанра." autofocus>
@@ -281,7 +281,7 @@
       </form>
     </dialog>
 
-    <dialog id="watch-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="watch-film-title">
+    <dialog id="watch-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !max-w-[calc(100vw-1rem)] !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="watch-film-title">
       <h2 id="watch-film-title" tabindex="-1" autofocus></h2>
       <form id="watch-form">
         <input name="rating" type="hidden">
@@ -298,7 +298,7 @@
       </form>
     </dialog>
 
-    <dialog id="rating-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="rating-film-title">
+    <dialog id="rating-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !max-w-[calc(100vw-1rem)] !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="rating-film-title">
       <h2 id="rating-film-title" tabindex="-1" autofocus></h2>
       <form id="rating-form">
         <fieldset class="rating-field">
@@ -313,7 +313,7 @@
       </form>
     </dialog>
 
-    <dialog id="comment-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="comment-heading">
+    <dialog id="comment-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !max-w-[calc(100vw-1rem)] !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="comment-heading">
       <h2 id="comment-heading"><label for="comment-text">Комментарий</label></h2>
       <form id="comment-form">
         <textarea id="comment-text" class="!rounded-medium !border-outline !bg-card" name="comment" rows="4" autofocus></textarea>
@@ -325,7 +325,7 @@
       </form>
     </dialog>
 
-    <dialog id="delete-film-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="delete-film-heading" aria-describedby="delete-film-name">
+    <dialog id="delete-film-dialog" class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel modal !max-w-[calc(100vw-1rem)] !rounded-extra-large !border-card-outline !bg-surface !text-on-surface !shadow-level-2" aria-labelledby="delete-film-heading" aria-describedby="delete-film-name">
       <h2 id="delete-film-heading">Удалить фильм?</h2>
       <p id="delete-film-name"></p>
       <form id="delete-film-form">
@@ -344,7 +344,7 @@
           <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover remove-watchlist button-secondary film-remove !w-11 !p-0 !border-transparent !text-card-muted !text-2xl !leading-none" type="button" title="Убрать из планов" hidden><span aria-hidden="true">×</span></button>
         </div>
         <div class="watchlist-summary mt-2 flex flex-wrap items-center justify-between gap-2">
-          <p class="film-details !m-0 flex flex-[1_1_10rem] flex-wrap items-baseline gap-2 text-label text-card-muted"><span class="film-category !rounded-medium !bg-surface-container !text-on-surface"></span><span class="film-rating !rounded-medium !bg-rating-surface !text-rating-text"></span></p>
+          <p class="film-details !m-0 flex min-w-0 flex-[1_1_10rem] flex-wrap items-baseline gap-2 text-label text-card-muted"><span class="film-category !rounded-medium !bg-surface-container !text-on-surface"></span><span class="film-rating !rounded-medium !bg-rating-surface !text-rating-text"></span></p>
           <button class="min-h-11 justify-self-start cursor-pointer rounded-medium border px-4 py-2 !font-bold border-outline bg-card text-on-surface hover:bg-surface-hover mark-watched button-secondary ms-auto" type="button" aria-haspopup="dialog">Просмотрел</button>
         </div>
         <p class="form-error film-error" role="alert"></p>
@@ -401,7 +401,7 @@
     </section>
     <section class="rounded-large border border-card-outline bg-card p-[clamp(1rem,4vw,1.75rem)] shadow-level-1 panel about !mt-8 !rounded-large !border-card-outline !bg-surface !shadow-level-1" aria-labelledby="about-heading">
       <h2 id="about-heading">О проекте</h2>
-      <p>Фильмотека помогает вести личный список просмотренных фильмов и планировать, что посмотреть дальше.</p>
+      <p class="max-w-[60ch]">Фильмотека помогает вести личный список просмотренных фильмов и планировать, что посмотреть дальше.</p>
       <ul>
         <li>Сохранять просмотренные фильмы и ставить оценки.</li>
         <li>Добавлять фильмы в список для просмотра.</li>
